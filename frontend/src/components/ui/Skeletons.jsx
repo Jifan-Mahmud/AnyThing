@@ -4,27 +4,21 @@ import React from 'react';
 
 export function PostSkeleton() {
   return (
-    <div className="bezel-outer max-w-xl md:max-w-2xl mx-auto w-full" aria-hidden="true">
-      <div className="bezel-inner overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#f2f1ef]/[0.06]">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full skeleton" />
-            <div className="space-y-1.5">
-              <div className="w-28 h-3 rounded skeleton" />
-              <div className="w-16 h-2.5 rounded skeleton" />
-            </div>
+    <div className="bg-[#17171a] border border-[#f2f1ef]/[0.08] rounded-2xl p-4 max-w-[560px] mx-auto w-full" aria-hidden="true">
+      <div className="flex gap-3">
+        <div className="w-8 h-8 rounded-full skeleton shrink-0" />
+        <div className="flex-1 min-w-0 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="w-28 h-3 rounded skeleton" />
+            <div className="w-16 h-7 rounded-lg skeleton" />
           </div>
-          <div className="w-16 h-7 rounded-lg skeleton" />
-        </div>
-        <div className="aspect-[4/3] w-full skeleton" />
-        <div className="p-4 space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="w-6 h-6 rounded skeleton" />
-            <div className="w-6 h-6 rounded skeleton" />
-            <div className="w-6 h-6 rounded skeleton" />
-          </div>
-          <div className="w-24 h-3 rounded skeleton" />
           <div className="w-3/4 h-3 rounded skeleton" />
+          <div className="max-w-[380px] h-[240px] rounded-xl skeleton" />
+          <div className="flex items-center gap-4 pt-1">
+            <div className="w-10 h-4 rounded skeleton" />
+            <div className="w-10 h-4 rounded skeleton" />
+            <div className="w-5 h-4 rounded skeleton" />
+          </div>
         </div>
       </div>
     </div>
@@ -33,16 +27,14 @@ export function PostSkeleton() {
 
 export function FeedSkeleton() {
   return (
-    <div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 md:px-8 py-6 space-y-6 w-full" role="status" aria-label="Loading feed">
-      <div className="bezel-outer max-w-xl md:max-w-2xl mx-auto w-full">
-        <div className="bezel-inner p-4 flex gap-4 overflow-hidden">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-16">
-              <div className="w-14 h-14 rounded-full skeleton" />
-              <div className="w-12 h-2.5 rounded skeleton" />
-            </div>
-          ))}
-        </div>
+    <div className="flex-1 max-w-[620px] mx-auto px-3 sm:px-6 py-5 space-y-3 w-full" role="status" aria-label="Loading feed">
+      <div className="bg-[#17171a] border border-[#f2f1ef]/[0.08] rounded-2xl p-3.5 max-w-[560px] mx-auto w-full flex gap-3.5 overflow-hidden">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-16">
+            <div className="w-14 h-14 rounded-full skeleton" />
+            <div className="w-12 h-2.5 rounded skeleton" />
+          </div>
+        ))}
       </div>
       <PostSkeleton />
       <PostSkeleton />

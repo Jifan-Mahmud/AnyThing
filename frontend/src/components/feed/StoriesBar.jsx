@@ -20,9 +20,8 @@ const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUpl
 
   return (
     <>
-      <div className="bezel-outer mb-6 max-w-xl md:max-w-2xl mx-auto w-full">
-        <div className="bezel-inner p-4">
-        <div className="flex items-center gap-4 overflow-x-auto hide-scrollbar">
+      <div className="bg-[#17171a] border border-[#f2f1ef]/[0.08] rounded-2xl p-3.5 mb-3 max-w-[560px] mx-auto w-full">
+        <div className="flex items-center gap-3.5 overflow-x-auto hide-scrollbar">
           {/* Current User Story */}
           <div className="flex flex-col items-center gap-2 shrink-0 w-16">
             <div className="relative">
@@ -86,7 +85,6 @@ const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUpl
               </span>
             </button>
           ))}
-        </div>
         </div>
       </div>
 

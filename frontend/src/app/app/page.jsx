@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Play, Compass } from 'lucide-react';
+import { Play, Compass, Search, BadgeCheck } from 'lucide-react';
 import { toast } from 'react-toastify';
 import StoriesBar from '../../components/feed/StoriesBar';
 import PostCard from '../../components/feed/PostCard';
@@ -35,6 +35,22 @@ export default function FeedPage() {
   const [hasMyStory, setHasMyStory] = useState(false);
   const [loading, setLoading] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
+  const [sidebarSearch, setSidebarSearch] = useState('');
+
+  const formatFollowerCount = (count) => {
+    if (typeof count !== 'number') return null;
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+    if (count >= 1000) return `${(count / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+    return count.toLocaleString();
+  };
+
+  const filteredSuggestions = sidebarSearch.trim()
+    ? suggestions.filter(
+        (u) =>
+          u.username?.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
+          u.name?.toLowerCase().includes(sidebarSearch.toLowerCase())
+      )
+    : suggestions;
 
   const fetchSuggestions = async () => {
     try {
@@ -201,24 +217,24 @@ export default function FeedPage() {
   }
 
   const ReelsStrip = () => (
-    <section className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-4 my-6 max-w-xl md:max-w-2xl mx-auto w-full">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[14px] font-medium text-[#ededed]">Reels</h2>
+    <section className="bg-[#17171a] border border-[#f2f1ef]/[0.08] rounded-2xl p-4 my-3 max-w-[560px] mx-auto w-full">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-[14px] font-medium text-[#f2f1ef]">Reels</h2>
         <Link
           href="/app/reels"
-          className="text-[13px] text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150"
+          className="text-[13px] text-[#a1a0a8] hover:text-[#f2f1ef] transition-colors duration-150"
         >
           View all
         </Link>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto hide-scrollbar">
+      <div className="flex gap-2.5 overflow-x-auto hide-scrollbar">
         {reels.map((reel) => (
           <button
             key={reel._id}
             type="button"
             onClick={() => router.push('/app/reels')}
-            className="relative w-32 sm:w-36 aspect-[9/16] rounded-xl overflow-hidden bg-[#0f0f10] shrink-0 cursor-pointer border border-[#ededed]/[0.08] text-left focus-ring"
+            className="relative w-28 sm:w-32 aspect-[9/15] rounded-xl overflow-hidden bg-[#0c0c0e] shrink-0 cursor-pointer border border-[#f2f1ef]/[0.08] text-left focus-ring"
           >
             <video
               src={reel.imageUrl}
@@ -233,9 +249,9 @@ export default function FeedPage() {
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none space-y-1">
-              <Play className="w-3.5 h-3.5 text-[#ededed] fill-[#ededed]" strokeWidth={1.5} />
-              <p className="text-[12px] font-medium text-[#ededed] truncate">
+            <div className="absolute bottom-2 left-2 right-2 pointer-events-none space-y-1">
+              <Play className="w-3 h-3 text-[#f2f1ef] fill-[#f2f1ef]" strokeWidth={1.5} />
+              <p className="text-[11px] font-medium text-[#f2f1ef] truncate">
                 @{reel.author?.username || 'creator'}
               </p>
             </div>
@@ -247,8 +263,8 @@ export default function FeedPage() {
 
   return (
     <div className="flex h-full w-full justify-center">
-      {/* Main Feed Column */}
-      <div className="flex-1 max-w-3xl px-4 sm:px-6 md:px-8 py-6 overflow-x-hidden">
+      {/* Main Threads-style Compact Feed Column */}
+      <div className="flex-1 max-w-[620px] px-3 sm:px-6 py-5 overflow-x-hidden">
         <StoriesBar
           stories={stories}
           currentUser={user}
@@ -257,7 +273,7 @@ export default function FeedPage() {
           onStoryUploaded={() => fetchFeedAndReels()}
         />
 
-        <div className="space-y-6">
+        <div className="space-y-3">
           {posts.length > 0 ? (
             <>
               <PostCard post={posts[0]} />
@@ -269,18 +285,18 @@ export default function FeedPage() {
           ) : (
             <>
               <ReelsStrip />
-              <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-12 text-center max-w-xl md:max-w-2xl mx-auto">
-                <div className="w-10 h-10 rounded-lg bg-[#232325] border border-[#ededed]/[0.08] mx-auto flex items-center justify-center text-[#85858b] mb-4">
+              <div className="bg-[#17171a] border border-[#f2f1ef]/[0.08] rounded-2xl p-10 text-center max-w-[560px] mx-auto">
+                <div className="w-10 h-10 rounded-lg bg-[#202024] border border-[#f2f1ef]/[0.08] mx-auto flex items-center justify-center text-[#7e7d87] mb-4">
                   <Compass className="w-[18px] h-[18px]" strokeWidth={1.5} />
                 </div>
-                <h2 className="text-[16px] font-medium text-[#ededed] mb-1">No posts yet</h2>
-                <p className="text-[13px] text-[#a1a1a6] max-w-sm mx-auto mb-6">
+                <h2 className="text-[16px] font-medium text-[#f2f1ef] mb-1">No posts yet</h2>
+                <p className="text-[13px] text-[#a1a0a8] max-w-sm mx-auto mb-5">
                   Follow creators or publish your first photo using the Create button
                 </p>
                 <button
                   type="button"
                   onClick={() => router.push('/app/explore')}
-                  className="h-9 px-4 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-ring"
+                  className="h-9 px-4 rounded-lg bg-[#f2f1ef] hover:bg-white text-[#0c0c0e] text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-ring"
                 >
                   Explore posts
                 </button>
@@ -290,66 +306,128 @@ export default function FeedPage() {
         </div>
       </div>
 
-      {/* Right Sidebar Suggestions (Desktop) */}
-      <aside className="hidden xl:block w-80 py-6 px-6 border-l border-[#ededed]/[0.08] shrink-0 select-none bg-[#141415]">
+      {/* Right Sidebar: Threads-style Follow Suggestions */}
+      <aside className="hidden lg:block w-[340px] py-5 px-6 border-l border-[#f2f1ef]/[0.07] shrink-0 bg-[#111113] sticky top-0 h-screen overflow-y-auto">
+        {/* Pill Search Input */}
+        <div className="relative mb-6">
+          <Search
+            className="w-4 h-4 text-[#7e7d87] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            strokeWidth={1.75}
+          />
+          <input
+            type="text"
+            value={sidebarSearch}
+            onChange={(e) => setSidebarSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && sidebarSearch.trim()) {
+                router.push('/app/explore');
+              }
+            }}
+            placeholder="Search"
+            aria-label="Search suggested creators"
+            className="w-full h-11 rounded-full bg-[#1a1a1d] border border-[#f2f1ef]/[0.08] pl-11 pr-4 text-[14px] text-[#f2f1ef] placeholder:text-[#7e7d87] focus:outline-none focus:border-[#f2f1ef]/[0.2] transition-colors duration-150"
+          />
+        </div>
+
+        {/* Section Heading */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[12px] text-[#85858b]">Suggested creators</h2>
+          <h2 className="font-display text-[18px] leading-6 font-semibold tracking-[-0.015em] text-[#f2f1ef]">
+            Follow suggestions
+          </h2>
           <Link
             href="/app/explore/people"
-            className="text-[12px] text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150"
+            className="text-[12px] text-[#7e7d87] hover:text-[#f2f1ef] transition-colors duration-150"
           >
             See all
           </Link>
         </div>
 
-        <div className="space-y-1">
-          {suggestions && suggestions.length > 0 ? (
-            suggestions.map((u) => (
-              <div
-                key={u._id}
-                className="flex items-center justify-between p-2 -mx-2 rounded-lg hover:bg-[#19191b] transition-colors duration-150 gap-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => router.push('/app/profile')}
-                  className="flex items-center gap-2.5 cursor-pointer min-w-0 text-left flex-1 focus-ring rounded"
-                >
-                  <img
-                    src={
-                      u.avatarUrl ||
-                      `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.username}`
-                    }
-                    alt={u.username}
-                    className="w-9 h-9 rounded-full object-cover bg-[#19191b] border border-[#ededed]/[0.08] shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-[#ededed] truncate">
-                      {u.username}
-                    </p>
-                    <p className="text-[12px] text-[#85858b] truncate">
-                      {u.name || 'Creator'}
-                    </p>
-                  </div>
-                </button>
+        {/* Creator Rows with Inset Dividers */}
+        <div className="space-y-4">
+          {filteredSuggestions && filteredSuggestions.length > 0 ? (
+            filteredSuggestions.map((u, idx) => {
+              const followerLabel = formatFollowerCount(u.followerCount);
+              const isLast = idx === filteredSuggestions.length - 1;
+              return (
+                <div key={u._id} className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/app/profile')}
+                    className="shrink-0 mt-0.5 cursor-pointer rounded-full focus-ring"
+                    aria-label={`View ${u.username}`}
+                  >
+                    <img
+                      src={
+                        u.avatarUrl ||
+                        `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.username}`
+                      }
+                      alt={u.username}
+                      className="w-9 h-9 rounded-full object-cover bg-[#17171a] border border-[#f2f1ef]/[0.08]"
+                    />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleFollowUser(u._id)}
-                  className="h-8 px-3 rounded-lg bg-[#232325] hover:bg-[#ededed] text-[#ededed] hover:text-[#0f0f10] border border-[#ededed]/[0.08] text-[12px] font-medium transition-colors duration-150 shrink-0 cursor-pointer focus-ring"
-                >
-                  Follow
-                </button>
-              </div>
-            ))
+                  <div
+                    className={`flex-1 min-w-0 ${
+                      !isLast ? 'pb-4 border-b border-[#f2f1ef]/[0.08]' : 'pb-2'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => router.push('/app/profile')}
+                        className="min-w-0 text-left cursor-pointer focus-ring rounded"
+                      >
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="text-[14px] leading-5 font-semibold text-[#f2f1ef] truncate">
+                            {u.username}
+                          </span>
+                          {(u.isVerified || u.verified) && (
+                            <BadgeCheck
+                              className="w-3.5 h-3.5 text-[#0095f6] shrink-0"
+                              strokeWidth={2}
+                            />
+                          )}
+                        </div>
+                        <p className="text-[13px] leading-4 text-[#7e7d87] truncate mt-0.5">
+                          {u.name || 'Creator'}
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleFollowUser(u._id)}
+                        className="h-8 px-4 rounded-[10px] bg-transparent border border-[#f2f1ef]/[0.2] hover:bg-[#f2f1ef]/[0.07] text-[#f2f1ef] text-[13px] font-medium transition-colors duration-150 shrink-0 cursor-pointer focus-ring"
+                      >
+                        Follow
+                      </button>
+                    </div>
+
+                    {u.bio && u.bio.trim() && (
+                      <p className="text-[13.5px] leading-[1.38] text-[#f2f1ef]/90 mt-2 line-clamp-3">
+                        {u.bio}
+                      </p>
+                    )}
+
+                    {followerLabel && (
+                      <p className="text-[13px] text-[#7e7d87] mt-2 tabular-nums">
+                        {followerLabel} {u.followerCount === 1 ? 'follower' : 'followers'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })
           ) : (
-            <p className="text-[13px] text-[#85858b] py-4">No new suggestions</p>
+            <p className="text-[13px] text-[#7e7d87] py-4">
+              {sidebarSearch.trim() ? 'No matching creators' : 'No new suggestions'}
+            </p>
           )}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[#ededed]/[0.08] text-[12px] text-[#85858b] space-y-2">
+        <div className="mt-8 pt-5 border-t border-[#f2f1ef]/[0.07] text-[12px] text-[#7e7d87] space-y-2">
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             {['About', 'Help', 'Privacy', 'Terms'].map((link) => (
-              <span key={link} className="hover:text-[#a1a1a6] cursor-pointer transition-colors duration-150">
+              <span key={link} className="hover:text-[#a1a0a8] cursor-pointer transition-colors duration-150">
                 {link}
               </span>
             ))}
