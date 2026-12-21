@@ -1,23 +1,28 @@
 import './globals.css';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import ClientProviders from '../components/providers/ClientProviders';
 
-const jakarta = Plus_Jakarta_Sans({
+const geist = Geist({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-jakarta',
-  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-geist',
+});
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-geist-mono',
 });
 
 export const metadata = {
-  title: 'AnyThing - Connect, Share & Express Yourself',
-  description: 'AnyThing is a modern, ultra-smooth social media platform for photos, reels, stories, real-time messaging, and calling.',
+  title: 'AnyThing — Photos, reels, stories, and live calls',
+  description: 'Share photos, vertical reels, and 24-hour stories, message in real time, and call directly in the browser.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${jakarta.variable} ${jakarta.className} bg-bg-darker text-white antialiased min-h-screen selection:bg-primary-pink selection:text-white`}>
+    <html lang="en" className={`dark ${geist.variable} ${geistMono.variable}`}>
+      <body className={`${geist.className} bg-[#141415] text-[#ededed] antialiased min-h-screen selection:bg-[#ff2e83]/30 selection:text-[#ededed]`}>
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

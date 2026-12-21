@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, UserPlus, Sparkles } from 'lucide-react';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import { ArrowLeft, UserPlus } from 'lucide-react';
 import { toast } from 'react-toastify';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import { useAuth } from '../../../../context/AuthContext';
-import { motion } from 'motion/react';
 
 export default function SuggestedPeoplePage() {
   const router = useRouter();
@@ -59,10 +58,7 @@ export default function SuggestedPeoplePage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success(
-          data.message || (isFollowing ? 'Unfollowed successfully' : 'Followed successfully')
-        );
-
+        toast.success(data.message || (isFollowing ? 'Unfollowed' : 'Following'));
         setFollowingIds((prev) => {
           const next = new Set(prev);
           if (isFollowing) {
@@ -77,53 +73,51 @@ export default function SuggestedPeoplePage() {
       }
     } catch (err) {
       console.error('Error following/unfollowing user:', err);
-      toast.error('An error occurred');
+      toast.error('Failed to update follow status');
     }
   };
 
   return (
-    <div className="min-h-screen bg-bg-darker text-white flex justify-center">
-      <div className="w-full max-w-2xl px-4 md:px-8 py-6">
+    <div className="min-h-full bg-[#141415] text-[#ededed] flex justify-center">
+      <div className="w-full max-w-2xl px-4 sm:px-6 md:px-8 py-6">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+        <div className="flex items-center gap-3 mb-6">
+          <button
+            type="button"
             onClick={() => router.back()}
-            className="p-2 hover:bg-white/5 rounded-full transition-colors text-zinc-400 hover:text-white cursor-pointer"
+            className="w-9 h-9 hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 text-[#a1a1a6] hover:text-[#ededed] cursor-pointer focus-ring"
             aria-label="Back"
           >
-            <ArrowLeft size={22} />
-          </motion.button>
+            <ArrowLeft className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          </button>
           <div>
-            <h1 className="text-2xl font-black italic tracking-tight text-white flex items-center gap-1.5">
-              <span>Suggested <span className="text-primary-pink text-glow">Creators</span></span>
-              <Sparkles className="w-4 h-4 text-primary-pink" />
+            <h1 className="text-[28px] leading-8 tracking-[-0.02em] font-medium text-[#ededed]">
+              Suggested creators
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5 font-medium">Discover new voices and creative minds</p>
+            <p className="text-[13px] text-[#a1a1a6] mt-0.5">
+              People you may want to follow
+            </p>
           </div>
         </div>
 
         {/* List */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <LoadingSpinner
-              size="lg"
-              text="Finding creators..."
-              subtext="Loading suggestions for you"
-            />
+            <LoadingSpinner size="md" text="Loading creators" />
           </div>
         ) : suggestions.length > 0 ? (
-          <div className="space-y-1.5 glass-panel border border-white/5 rounded-3xl p-4 md:p-6 shadow-2xl">
+          <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-2 divide-y divide-[#ededed]/[0.06]">
             {suggestions.map((u) => {
               const isFollowing = followingIds.has(u._id);
               return (
                 <div
                   key={u._id}
-                  className="flex items-center justify-between py-3 px-3 hover:bg-white/[0.03] rounded-2xl transition-colors"
+                  className="flex items-center justify-between p-3 gap-3 hover:bg-[#232325]/50 transition-colors duration-150"
                 >
-                  <div
+                  <button
+                    type="button"
                     onClick={() => router.push('/app/profile')}
-                    className="flex items-center gap-3.5 cursor-pointer group flex-1 min-w-0"
+                    className="flex items-center gap-3 cursor-pointer flex-1 min-w-0 text-left focus-ring rounded"
                   >
                     <img
                       src={
@@ -131,39 +125,38 @@ export default function SuggestedPeoplePage() {
                         `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.username}`
                       }
                       alt={u.username}
-                      className="w-11 h-11 rounded-full object-cover bg-bg-darker border border-white/10 group-hover:scale-105 transition-transform duration-300 shrink-0"
+                      className="w-10 h-10 rounded-full object-cover bg-[#141415] border border-[#ededed]/[0.08] shrink-0"
                     />
                     <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-primary-pink transition-colors truncate">
+                      <p className="text-[14px] font-medium text-[#ededed] truncate">
                         {u.username}
-                      </h4>
-                      <p className="text-[11px] text-zinc-400 truncate max-w-[180px] sm:max-w-[280px]">
-                        {u.name || 'Suggested creator'}
+                      </p>
+                      <p className="text-[12px] text-[#85858b] truncate">
+                        {u.name || 'Creator'}
                       </p>
                     </div>
-                  </div>
+                  </button>
 
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                  <button
+                    type="button"
                     onClick={() => handleFollowUser(u._id)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 shrink-0 cursor-pointer ${
+                    className={`h-8 px-3 rounded-lg text-[13px] font-medium transition-colors duration-150 shrink-0 cursor-pointer focus-ring ${
                       isFollowing
-                        ? 'bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10'
-                        : 'bg-gradient-to-r from-[#ff2e83] to-[#ffa07a] text-white hover:opacity-90 shadow-md shadow-[#ff2e83]/25'
+                        ? 'bg-[#232325] border border-[#ededed]/[0.08] text-[#ededed] hover:bg-[#2a2a2d]'
+                        : 'bg-[#ededed] hover:bg-white text-[#0f0f10]'
                     }`}
                   >
                     {isFollowing ? 'Following' : 'Follow'}
-                  </motion.button>
+                  </button>
                 </div>
               );
             })}
           </div>
         ) : (
-          <div className="glass-panel rounded-3xl p-12 text-center border border-white/5 my-12">
-            <UserPlus size={44} className="text-zinc-600 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-white mb-1">No suggestions available</h3>
-            <p className="text-xs text-zinc-400">You are already connected with our top creators!</p>
+          <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-12 text-center my-8">
+            <UserPlus className="w-6 h-6 text-[#85858b] mx-auto mb-3" strokeWidth={1.5} />
+            <h2 className="text-[15px] font-medium text-[#ededed] mb-1">No suggestions</h2>
+            <p className="text-[13px] text-[#a1a1a6]">You are already following everyone suggested</p>
           </div>
         )}
       </div>

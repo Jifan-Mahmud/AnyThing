@@ -7,7 +7,6 @@ import {
   MapPin,
   Film,
   Music,
-  Sparkles,
   Type,
   Smile,
   ChevronLeft,
@@ -15,9 +14,9 @@ import {
   Play,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { motion } from 'motion/react';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
-import { motion, AnimatePresence } from 'motion/react';
 
 const MOCK_MUSIC = [
   { id: 1, title: 'Stay With Me', artist: 'Lofi Girl', duration: '0:30' },
@@ -31,11 +30,11 @@ const FILTERS = ['Normal', 'Clarendon', 'Gingham', 'Moon', 'Lark', 'Reyes'];
 const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
   const { socket } = useSocket();
   const { user } = useAuth();
-  const [step, setStep] = useState('upload'); // 'upload', 'edit', 'details'
+  const [step, setStep] = useState('upload');
   const [caption, setCaption] = useState('');
   const [mediaPreview, setMediaPreview] = useState(null);
-  const [mediaType, setMediaType] = useState('image'); // 'image' or 'video'
-  const [postType, setPostType] = useState('post'); // 'post' or 'reel'
+  const [mediaType, setMediaType] = useState('image');
+  const [postType, setPostType] = useState('post');
   const [selectedMusic, setSelectedMusic] = useState(null);
   const [activeFilter, setActiveFilter] = useState('Normal');
   const [isMusicPanelOpen, setIsMusicPanelOpen] = useState(false);
@@ -97,7 +96,7 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        toast.success(`${postType === 'reel' ? 'Reel' : 'Post'} shared successfully!`);
+        toast.success(`${postType === 'reel' ? 'Reel' : 'Post'} shared`);
         if (socket) {
           socket.emit('newPostCreated', data.data);
         }
@@ -111,7 +110,7 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
       }
     } catch (err) {
       console.error(err);
-      toast.error('An error occurred while sharing the post');
+      toast.error('Failed to share post');
     } finally {
       setUploading(false);
     }
@@ -124,92 +123,106 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
   const renderHeader = () => {
     if (step === 'upload') {
       return (
-        <div className="flex items-center justify-between p-4 border-b border-white/5">
-          <h2 className="text-lg font-bold text-white">Create New</h2>
+        <div className="h-14 flex items-center justify-between px-4 border-b border-[#ededed]/[0.08] shrink-0">
+          <h2 className="text-[15px] font-medium text-[#ededed]">Create new</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-white transition-colors rounded-full hover:bg-white/5"
+            aria-label="Close"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#85858b] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
           >
-            <X size={24} />
+            <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
         </div>
       );
     }
 
     return (
-      <div className="flex items-center justify-between p-4 border-b border-white/5">
+      <div className="h-14 flex items-center justify-between px-4 border-b border-[#ededed]/[0.08] shrink-0">
         <button
+          type="button"
           onClick={() => setStep(step === 'details' ? 'edit' : 'upload')}
-          className="p-1 text-gray-400 hover:text-white transition-colors"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
           disabled={uploading}
+          aria-label="Back"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft className="w-[18px] h-[18px]" strokeWidth={1.5} />
         </button>
-        <h2 className="text-lg font-bold text-white">
-          {step === 'edit' ? 'Edit' : 'New Post'}
+        <h2 className="text-[15px] font-medium text-[#ededed]">
+          {step === 'edit' ? 'Edit' : 'New post'}
         </h2>
         <button
+          type="button"
           onClick={() => (step === 'edit' ? setStep('details') : handleShare())}
-          className="text-primary-pink font-bold hover:text-primary-pink-hover disabled:opacity-50"
+          className="h-8 px-3 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[13px] font-medium disabled:opacity-50 transition-colors duration-150 cursor-pointer focus-ring"
           disabled={uploading}
         >
-          {step === 'edit' ? 'Next' : uploading ? 'Sharing...' : 'Share'}
+          {step === 'edit' ? 'Next' : uploading ? 'Sharing' : 'Share'}
         </button>
       </div>
     );
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className={`bg-surface w-full max-w-lg lg:max-w-4xl h-[600px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col transition-all duration-300 ${
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className={`bg-[#19191b] w-full max-w-lg lg:max-w-4xl h-[560px] rounded-2xl overflow-hidden border border-[#ededed]/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.5)] flex flex-col ${
           step !== 'upload' ? 'lg:flex-row' : ''
         }`}
       >
         {/* Main Media Section */}
-        <div className={`flex-1 flex flex-col relative ${step !== 'upload' ? 'lg:w-[600px]' : ''}`}>
+        <div className="flex-1 flex flex-col relative min-w-0">
           {renderHeader()}
 
-          <div className="flex-1 bg-bg-darker flex items-center justify-center relative group">
+          <div className="flex-1 bg-[#0f0f10] flex items-center justify-center relative overflow-hidden">
             {step === 'upload' ? (
               <div
-                className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-6"
+                className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-8 text-center"
                 onClick={triggerFileInput}
               >
-                <div className="flex gap-4 mb-4">
-                  <div
-                    className={`p-4 rounded-2xl cursor-pointer transition-transform hover:scale-105 ${
-                      postType === 'post'
-                        ? 'bg-primary-pink text-white'
-                        : 'bg-white/5 text-gray-400'
-                    }`}
+                <div className="flex gap-2 mb-6 p-1 rounded-lg bg-[#19191b] border border-[#ededed]/[0.08]">
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setPostType('post');
                     }}
-                  >
-                    <ImageIcon size={32} />
-                  </div>
-                  <div
-                    className={`p-4 rounded-2xl cursor-pointer transition-transform hover:scale-105 ${
-                      postType === 'reel'
-                        ? 'bg-primary-pink text-white'
-                        : 'bg-white/5 text-gray-400'
+                    className={`h-9 px-4 rounded-md flex items-center gap-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+                      postType === 'post'
+                        ? 'bg-[#232325] text-[#ededed]'
+                        : 'text-[#85858b] hover:text-[#ededed]'
                     }`}
+                  >
+                    <ImageIcon className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Photo</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setPostType('reel');
                     }}
+                    className={`h-9 px-4 rounded-md flex items-center gap-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+                      postType === 'reel'
+                        ? 'bg-[#232325] text-[#ededed]'
+                        : 'text-[#85858b] hover:text-[#ededed]'
+                    }`}
                   >
-                    <Film size={32} />
-                  </div>
+                    <Film className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Reel</span>
+                  </button>
                 </div>
-                <p className="text-white font-medium mb-2">Drag photos and videos here</p>
-                <button className="px-6 py-2.5 bg-primary-pink text-white rounded-xl font-bold shadow-lg shadow-primary-pink/25 hover:bg-primary-pink-hover transition-all">
-                  Select from computer
+                <p className="text-[15px] text-[#ededed] mb-1">Drop a photo or video here</p>
+                <p className="text-[13px] text-[#85858b] mb-6">Or choose a file from your device</p>
+                <button
+                  type="button"
+                  className="h-10 px-4 bg-[#ededed] hover:bg-white text-[#0f0f10] rounded-lg text-[14px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-ring"
+                >
+                  Select file
                 </button>
                 <input
                   type="file"
@@ -245,42 +258,50 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
                   )}
                 </div>
 
-                {/* Floating Edit Controls */}
                 {step === 'edit' && (
-                  <div className="absolute top-4 right-4 flex flex-col gap-3">
-                    <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                      <Type size={20} />
-                    </button>
-                    <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                      <Smile size={20} />
-                    </button>
-                    <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                      <Sparkles size={20} />
+                  <div className="absolute top-4 right-4 flex flex-col gap-2">
+                    <button
+                      type="button"
+                      aria-label="Add text"
+                      className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.08] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+                    >
+                      <Type className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                     <button
-                      className={`p-2 rounded-full backdrop-blur-md transition-colors ${
+                      type="button"
+                      aria-label="Add sticker"
+                      className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.08] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+                    >
+                      <Smile className="w-4 h-4" strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Toggle music"
+                      className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                         selectedMusic
-                          ? 'bg-primary-pink text-white'
-                          : 'bg-black/40 text-white hover:bg-black/60'
+                          ? 'bg-[#ededed] text-[#0f0f10] border-transparent'
+                          : 'bg-[#141415]/80 border-[#ededed]/[0.08] text-[#ededed] hover:bg-[#232325]'
                       }`}
                       onClick={() => setIsMusicPanelOpen(!isMusicPanelOpen)}
                     >
-                      <Music size={20} />
+                      <Music className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 )}
 
                 {selectedMusic && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 border border-white/10 animate-in slide-in-from-bottom-2">
-                    <Music size={14} className="text-primary-pink animate-pulse" />
-                    <span className="text-xs font-bold text-white truncate max-w-[150px]">
-                      {selectedMusic.title} • {selectedMusic.artist}
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#141415]/90 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-[#ededed]/[0.1]">
+                    <Music className="w-3.5 h-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
+                    <span className="text-[12px] text-[#ededed] truncate max-w-[160px]">
+                      {selectedMusic.title} · {selectedMusic.artist}
                     </span>
                     <button
+                      type="button"
                       onClick={() => setSelectedMusic(null)}
-                      className="text-white/50 hover:text-white"
+                      className="text-[#85858b] hover:text-[#ededed] cursor-pointer"
+                      aria-label="Remove music"
                     >
-                      <X size={14} />
+                      <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
                 )}
@@ -289,25 +310,26 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
           </div>
         </div>
 
-        {/* Sidebar Controls (Edit/Details) */}
+        {/* Sidebar Controls */}
         {step !== 'upload' && (
-          <div className="w-full lg:w-80 bg-surface border-l border-white/5 flex flex-col h-full animate-in slide-in-from-right duration-300">
+          <div className="w-full lg:w-72 bg-[#19191b] border-t lg:border-t-0 lg:border-l border-[#ededed]/[0.08] flex flex-col shrink-0">
             {step === 'edit' ? (
-              <div className="flex-1 flex flex-col p-4">
-                <h3 className="text-white font-bold mb-4">Edit</h3>
-                <div className="grid grid-cols-3 gap-2 mb-8">
+              <div className="flex-1 flex flex-col p-4 overflow-y-auto">
+                <h3 className="text-[13px] font-medium text-[#a1a1a6] mb-3">Filters</h3>
+                <div className="grid grid-cols-3 gap-2 mb-6">
                   {FILTERS.map((filter) => (
                     <button
                       key={filter}
+                      type="button"
                       onClick={() => setActiveFilter(filter)}
-                      className={`flex flex-col items-center gap-2 p-2 rounded-xl transition-all ${
+                      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border transition-colors duration-150 cursor-pointer ${
                         activeFilter === filter
-                          ? 'bg-primary-pink/10 border border-primary-pink'
-                          : 'bg-white/5 border border-transparent'
+                          ? 'bg-[#232325] border-[#ff2e83]/60'
+                          : 'bg-[#141415] border-[#ededed]/[0.06] hover:border-[#ededed]/[0.14]'
                       }`}
                     >
                       <div
-                        className={`w-full aspect-square rounded-md bg-gradient-to-br from-gray-700 to-gray-900 ${
+                        className={`w-full aspect-square rounded bg-[#232325] ${
                           filter === 'Moon'
                             ? 'grayscale'
                             : filter === 'Clarendon'
@@ -315,43 +337,47 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
                             : ''
                         }`}
                       />
-                      <span className="text-[10px] font-bold text-white">{filter}</span>
+                      <span className="text-[11px] text-[#ededed]">{filter}</span>
                     </button>
                   ))}
                 </div>
 
                 {isMusicPanelOpen && (
-                  <div className="flex-1 flex flex-col animate-in fade-in zoom-in-95">
-                    <div className="flex items-center gap-2 mb-4 bg-white/5 p-2 rounded-xl">
-                      <Search size={16} className="text-gray-500" />
+                  <div className="flex-1 flex flex-col">
+                    <div className="relative mb-3">
+                      <Search
+                        className="w-4 h-4 text-[#85858b] absolute left-3 top-1/2 -translate-y-1/2"
+                        strokeWidth={1.5}
+                      />
                       <input
                         type="text"
                         placeholder="Search music"
-                        className="bg-transparent text-sm text-white focus:outline-none w-full"
+                        className="w-full h-9 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg pl-9 pr-3 text-[13px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24]"
                       />
                     </div>
-                    <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar">
+                    <div className="space-y-1 overflow-y-auto">
                       {MOCK_MUSIC.map((song) => (
                         <button
                           key={song.id}
+                          type="button"
                           onClick={() => {
                             setSelectedMusic(song);
                             setIsMusicPanelOpen(false);
                           }}
-                          className={`w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors ${
-                            selectedMusic?.id === song.id ? 'bg-primary-pink/10' : ''
+                          className={`w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[#232325] transition-colors duration-150 cursor-pointer ${
+                            selectedMusic?.id === song.id ? 'bg-[#232325]' : ''
                           }`}
                         >
-                          <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-primary-pink">
-                            <Play size={16} fill="currentColor" />
+                          <div className="w-8 h-8 bg-[#141415] border border-[#ededed]/[0.08] rounded-md flex items-center justify-center text-[#ededed] shrink-0">
+                            <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </div>
-                          <div className="flex-1 text-left">
-                            <p className="text-sm font-bold text-white leading-tight">
+                          <div className="flex-1 text-left min-w-0">
+                            <p className="text-[13px] text-[#ededed] truncate leading-tight">
                               {song.title}
                             </p>
-                            <p className="text-xs text-gray-500">{song.artist}</p>
+                            <p className="text-[12px] text-[#85858b] truncate">{song.artist}</p>
                           </div>
-                          <span className="text-[10px] text-gray-500">{song.duration}</span>
+                          <span className="font-mono text-[11px] text-[#85858b] tabular-nums">{song.duration}</span>
                         </button>
                       ))}
                     </div>
@@ -360,30 +386,36 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
               </div>
             ) : (
               <div className="flex-1 flex flex-col p-4">
-                <div className="flex items-center gap-3 mb-6">
+                <div className="flex items-center gap-2.5 mb-4">
                   <img
                     src={user?.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex'}
-                    className="w-8 h-8 rounded-full object-cover"
-                    alt="avatar"
+                    className="w-8 h-8 rounded-full object-cover border border-[#ededed]/[0.08]"
+                    alt="Your avatar"
                   />
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-[13px] font-medium text-[#ededed]">
                     {user?.name || user?.username || 'You'}
                   </span>
                 </div>
                 <textarea
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
-                  placeholder="Write a caption..."
-                  className="w-full bg-transparent text-white text-sm focus:outline-none resize-none min-h-[150px]"
+                  placeholder="Write a caption"
+                  className="w-full bg-[#232325] border border-[#ededed]/[0.08] rounded-lg p-3 text-[#ededed] placeholder:text-[#85858b] text-[14px] focus:outline-none focus:border-[#ededed]/[0.24] resize-none min-h-[140px]"
                 />
-                <div className="mt-auto space-y-4 border-t border-white/5 pt-4">
-                  <button className="w-full flex items-center justify-between text-white py-2 hover:bg-white/5 px-2 rounded-lg">
-                    <span className="text-sm">Add location</span>
-                    <MapPin size={18} className="text-gray-400" />
+                <div className="mt-auto space-y-1 border-t border-[#ededed]/[0.08] pt-3">
+                  <button
+                    type="button"
+                    className="w-full h-9 flex items-center justify-between text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] px-2 rounded-lg transition-colors duration-150 cursor-pointer"
+                  >
+                    <span className="text-[13px]">Add location</span>
+                    <MapPin className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
                   </button>
-                  <button className="w-full flex items-center justify-between text-white py-2 hover:bg-white/5 px-2 rounded-lg">
-                    <span className="text-sm">Tag people</span>
-                    <span className="text-xs text-gray-500">None</span>
+                  <button
+                    type="button"
+                    className="w-full h-9 flex items-center justify-between text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] px-2 rounded-lg transition-colors duration-150 cursor-pointer"
+                  >
+                    <span className="text-[13px]">Tag people</span>
+                    <span className="text-[12px] text-[#85858b]">None</span>
                   </button>
                 </div>
               </div>

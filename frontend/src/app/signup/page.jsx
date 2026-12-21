@@ -3,22 +3,20 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import BrandLogo from '../../components/ui/BrandLogo';
-import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 import {
   Mail,
   Lock,
   User,
   ChevronLeft,
-  ArrowRight,
   Camera,
   Loader2,
   Eye,
   EyeOff,
-  Sparkles,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import { motion } from 'motion/react';
+import BrandLogo from '../../components/ui/BrandLogo';
+import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
+import { useAuth } from '../../context/AuthContext';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -50,96 +48,73 @@ export default function SignupPage() {
     if (result.success) {
       router.replace('/app');
     } else {
-      setErrorMsg(result.message || 'Failed to create account. Please try again.');
+      setErrorMsg(result.error || result.message || 'Failed to create account');
     }
   };
 
   return (
-    <div className="min-h-screen bg-bg-darker font-sans text-white relative overflow-hidden flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      {/* Ambient Sunset Glows (Hot Pink + Soft Peach) */}
-      <div
-        className="aurora-bg w-[550px] h-[550px] bg-[#ff2e83]/15 -top-20 -right-20"
-        style={{ animationDuration: '16s' }}
-      />
-      <div
-        className="aurora-bg w-[450px] h-[450px] bg-[#ffa07a]/15 -bottom-20 -left-20"
-        style={{ animationDuration: '20s', animationDelay: '-5s' }}
-      />
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Top Back Navigation */}
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6 flex items-center justify-between"
-        >
-          <button
-            onClick={() => router.push('/')}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition-colors group cursor-pointer"
+    <div className="min-h-screen bg-[#141415] text-[#ededed] flex items-center justify-center p-6">
+      <div className="w-full max-w-[420px]">
+        <div className="mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[13px] text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150 focus-ring rounded"
           >
-            <ChevronLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Back to Home</span>
-          </button>
+            <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+            <span>Back to home</span>
+          </Link>
+        </div>
 
-          <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-400">
-            <Sparkles className="w-3 h-3 text-soft-peach" />
-            <span>Join 150K+ Creators</span>
-          </div>
-        </motion.div>
-
-        {/* Auth Glass Card */}
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="glass-panel border border-white/10 rounded-3xl sm:rounded-[36px] p-6 sm:p-10 shadow-2xl relative overflow-hidden"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-6 sm:p-8"
         >
-          {/* Header & Typographic Logo */}
-          <div className="text-center mb-6 flex flex-col items-center">
-            <BrandLogo size="lg" className="mb-2" onClick={() => router.push('/')} />
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-              Join the new era of creator community & realtime social.
+          <div className="mb-6">
+            <BrandLogo size="md" onClick={() => router.push('/')} className="mb-4" />
+            <h1 className="text-[22px] leading-7 tracking-[-0.02em] font-medium text-[#ededed]">
+              Create account
+            </h1>
+            <p className="text-[14px] text-[#a1a1a6] mt-1">
+              Set up your profile to share posts, reels, and messages
             </p>
           </div>
 
-          {/* Google Auth Button */}
           <div className="mb-6">
             <GoogleAuthButton text="Sign up with Google" />
-            <div className="relative mt-6 flex items-center justify-center">
-              <div className="border-t border-white/10 w-full" />
-              <span className="bg-[#101216] px-3 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider absolute">
-                or sign up with email
+            <div className="relative mt-6 flex items-center">
+              <div className="w-full border-t border-[#ededed]/[0.08]" />
+              <span className="px-3 text-[12px] text-[#85858b] bg-[#19191b] absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+                Or continue with email
               </span>
             </div>
           </div>
 
-          {/* Error Message */}
           {errorMsg && (
-            <motion.div
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold text-center"
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-lg bg-[#e5484d]/10 border border-[#e5484d]/25 text-[#e5484d] text-[13px]"
             >
               {errorMsg}
-            </motion.div>
+            </div>
           )}
 
-          {/* Signup Form */}
           <form onSubmit={handleSignup} className="space-y-4">
             {/* Avatar Upload */}
-            <div className="flex flex-col items-center gap-2 mb-2">
-              <div className="relative group cursor-pointer w-20 h-20 rounded-full overflow-hidden border-2 border-[#ff2e83]/50 hover:border-[#ffa07a] shadow-lg transition-colors">
+            <div className="flex items-center gap-4 pb-1">
+              <div className="relative w-14 h-14 rounded-full overflow-hidden border border-[#ededed]/[0.12] bg-[#232325] shrink-0">
                 <img
                   src={avatarPreview || 'https://api.dicebear.com/7.x/avataaars/svg?seed=newuser'}
-                  alt="Avatar Preview"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  alt="Avatar preview"
+                  className="w-full h-full object-cover"
                 />
                 <label
                   htmlFor="signup-avatar-input"
-                  className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                  className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-150 cursor-pointer"
+                  aria-label="Upload profile photo"
                 >
-                  <Camera size={20} className="text-white mb-0.5" />
-                  <span className="text-[9px] font-bold text-white uppercase">Upload</span>
+                  <Camera className="w-4 h-4 text-[#ededed]" strokeWidth={1.5} />
                 </label>
                 <input
                   id="signup-avatar-input"
@@ -150,126 +125,127 @@ export default function SignupPage() {
                   disabled={loading}
                 />
               </div>
-              <span
-                className="text-[11px] font-bold text-soft-peach cursor-pointer hover:underline"
-                onClick={() => document.getElementById('signup-avatar-input')?.click()}
-              >
-                Choose Profile Photo
-              </span>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('signup-avatar-input')?.click()}
+                  className="text-[13px] font-medium text-[#ededed] hover:underline underline-offset-4 cursor-pointer"
+                >
+                  Choose photo
+                </button>
+                <p className="text-[12px] text-[#85858b] mt-0.5">Optional profile image</p>
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-semibold text-zinc-300">
-                Full Name / Username
+            <div className="space-y-1.5">
+              <label htmlFor="signup-name" className="block text-[13px] font-medium text-[#ededed]">
+                Full name
               </label>
-              <div className="relative group">
+              <div className="relative">
                 <User
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-primary-pink transition-colors"
-                  size={18}
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#85858b] pointer-events-none"
+                  strokeWidth={1.5}
                 />
                 <input
+                  id="signup-name"
                   type="text"
-                  placeholder="e.g. John Doe"
+                  placeholder="Nadia Rahman"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-primary-pink focus:ring-2 focus:ring-primary-pink/20 transition-all placeholder:text-zinc-500 font-medium"
+                  className="w-full h-10 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg pl-9 pr-3 text-[14px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150"
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-semibold text-zinc-300">
-                Email Address
+            <div className="space-y-1.5">
+              <label htmlFor="signup-email" className="block text-[13px] font-medium text-[#ededed]">
+                Email
               </label>
-              <div className="relative group">
+              <div className="relative">
                 <Mail
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-primary-pink transition-colors"
-                  size={18}
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#85858b] pointer-events-none"
+                  strokeWidth={1.5}
                 />
                 <input
+                  id="signup-email"
                   type="email"
                   placeholder="name@example.com"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-primary-pink focus:ring-2 focus:ring-primary-pink/20 transition-all placeholder:text-zinc-500 font-medium"
+                  className="w-full h-10 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg pl-9 pr-3 text-[14px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150"
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-semibold text-zinc-300">
+            <div className="space-y-1.5">
+              <label htmlFor="signup-password" className="block text-[13px] font-medium text-[#ededed]">
                 Password
               </label>
-              <div className="relative group">
+              <div className="relative">
                 <Lock
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-primary-pink transition-colors"
-                  size={18}
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#85858b] pointer-events-none"
+                  strokeWidth={1.5}
                 />
                 <input
+                  id="signup-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Minimum 6 characters"
+                  placeholder="Minimum 8 characters"
                   required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 pl-11 pr-11 text-sm text-white focus:outline-none focus:border-primary-pink focus:ring-2 focus:ring-primary-pink/20 transition-all placeholder:text-zinc-500 font-medium"
+                  className="w-full h-10 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg pl-9 pr-10 text-[14px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="w-8 h-8 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[#85858b] hover:text-[#ededed] transition-colors duration-150 rounded cursor-pointer"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-semibold text-zinc-300">
-                Short Bio (Optional)
+            <div className="space-y-1.5">
+              <label htmlFor="signup-bio" className="block text-[13px] font-medium text-[#ededed]">
+                Bio <span className="text-[#85858b] font-normal">(optional)</span>
               </label>
               <textarea
-                placeholder="What excites you about creating?"
+                id="signup-bio"
+                placeholder="Short line about what you share"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 rows={2}
                 maxLength={150}
-                className="w-full bg-white/5 border border-white/10 rounded-2xl py-2.5 px-4 text-sm text-white focus:outline-none focus:border-primary-pink focus:ring-2 focus:ring-primary-pink/20 transition-all placeholder:text-zinc-500 font-medium resize-none"
+                className="w-full bg-[#232325] border border-[#ededed]/[0.08] rounded-lg py-2.5 px-3 text-[14px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150 resize-none"
                 disabled={loading}
               />
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#ff2e83] to-[#ffa07a] hover:opacity-95 text-white font-bold py-3.5 rounded-2xl transition-all shadow-xl shadow-[#ff2e83]/25 mt-4 flex items-center justify-center gap-2 group disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[14px] font-medium flex items-center justify-center gap-2 mt-2 transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-ring"
             >
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin" size={18} />
-                  <span className="text-sm">Creating Account...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                  <span>Creating account</span>
                 </>
               ) : (
-                <>
-                  <span className="text-sm">Create Free Account</span>
-                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </>
+                <span>Create account</span>
               )}
-            </motion.button>
+            </button>
           </form>
 
-          {/* Bottom Switcher */}
-          <div className="mt-6 pt-5 border-t border-white/5 text-center">
-            <p className="text-xs text-zinc-400 font-medium">
+          <div className="mt-6 pt-5 border-t border-[#ededed]/[0.08] text-center">
+            <p className="text-[13px] text-[#a1a1a6]">
               Already have an account?{' '}
-              <Link
-                href="/login"
-                className="text-soft-peach font-bold hover:underline underline-offset-4 ml-1"
-              >
-                Sign In
+              <Link href="/login" className="text-[#ededed] hover:underline underline-offset-4 font-medium">
+                Sign in
               </Link>
             </p>
           </div>

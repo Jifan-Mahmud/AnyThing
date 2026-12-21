@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Film, X, ArrowLeft, Sparkles, Compass } from 'lucide-react';
+import { Search, Film, X, ArrowLeft, Compass, Heart, MessageSquare } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import PostCard from '../../../components/feed/PostCard';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { motion, AnimatePresence } from 'motion/react';
 
 const CATEGORIES = ['All', 'Trending', 'Reels', 'Design', 'Motion', 'Photography'];
 
@@ -15,13 +15,13 @@ const MOCK_EXPLORE_POSTS = [
     size: 'small',
     image:
       'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',
-    likes: 1200,
-    comments: 34,
+    likes: 128,
+    comments: 14,
     user: {
       username: 'creative_soul',
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=c1',
     },
-    caption: 'Loving these neon obsidian aesthetics! 💜',
+    caption: 'Gradient study in dark studio light',
     timeAgo: '2h ago',
   },
   {
@@ -30,13 +30,13 @@ const MOCK_EXPLORE_POSTS = [
     size: 'large',
     image:
       'https://res.cloudinary.com/mmquu2ps/video/upload/v1785047869/posts/nixnmu8iap3w0vqhajeb.mp4',
-    likes: 2400,
-    comments: 124,
+    likes: 246,
+    comments: 28,
     user: {
       username: 'tech_guru',
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=c2',
     },
-    caption: 'Future of social media connection is here! 💻',
+    caption: 'Quick walkthrough of the latest app update',
     timeAgo: '4h ago',
   },
   {
@@ -45,13 +45,13 @@ const MOCK_EXPLORE_POSTS = [
     size: 'small',
     image:
       'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=800&auto=format&fit=crop',
-    likes: 8100,
-    comments: 400,
+    likes: 312,
+    comments: 19,
     user: {
       username: 'design_daily',
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=c3',
     },
-    caption: 'Abstract geometry is always a good idea.',
+    caption: 'Abstract geometry render series',
     timeAgo: '5h ago',
   },
 ];
@@ -139,7 +139,7 @@ export default function ExplorePage() {
                 u.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=placeholder',
               hasStory: false,
             },
-            caption: u.bio || 'User profile',
+            caption: u.bio || 'Creator profile',
             timeAgo: 'Joined recently',
           }));
           setPosts(mappedUsers);
@@ -155,33 +155,41 @@ export default function ExplorePage() {
   };
 
   return (
-    <div className="flex flex-col h-full w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-4 sm:py-6">
-      {/* Search Bar & Categories Header */}
-      <div className="mb-6 sticky top-0 z-20 bg-bg-darker/80 backdrop-blur-xl py-3 border-b border-white/5">
-        <div className="relative w-full max-w-lg mx-auto mb-3">
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <Search size={18} className="text-zinc-500" />
+    <div className="flex flex-col min-h-full w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-6">
+      {/* Sticky Header */}
+      <div className="mb-6 sticky top-0 z-20 bg-[#141415]/95 backdrop-blur-md pb-4 border-b border-[#ededed]/[0.08] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h1 className="text-[28px] leading-8 tracking-[-0.02em] font-medium text-[#ededed]">
+            Explore
+          </h1>
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="w-4 h-4 text-[#85858b] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.5}
+            />
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearchSubmit}
+              aria-label="Search creators"
+              className="w-full h-9 bg-[#232325] text-[#ededed] rounded-lg pl-9 pr-3 focus:outline-none focus:border-[#ededed]/[0.24] border border-[#ededed]/[0.08] transition-colors duration-150 text-[13px] placeholder:text-[#85858b]"
+            />
           </div>
-          <input
-            type="text"
-            placeholder="Search creators & press Enter..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={handleSearchSubmit}
-            className="w-full bg-white/5 text-white rounded-2xl py-2.5 pl-11 pr-4 focus:outline-none focus:border-primary-pink/50 border border-white/10 transition-all text-xs sm:text-sm font-medium placeholder-zinc-500 shadow-inner"
-          />
         </div>
 
-        {/* Category Pills */}
-        <div className="flex items-center justify-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+        {/* Category Filter Tabs */}
+        <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`h-8 px-3 rounded-lg text-[13px] font-medium transition-colors duration-150 shrink-0 cursor-pointer focus-ring ${
                 activeCategory === cat
-                  ? 'bg-primary-pink text-white shadow-md shadow-primary-pink/25'
-                  : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#232325] text-[#ededed] border border-[#ededed]/[0.12]'
+                  : 'text-[#85858b] hover:text-[#ededed] hover:bg-[#19191b] border border-transparent'
               }`}
             >
               {cat}
@@ -192,24 +200,19 @@ export default function ExplorePage() {
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center py-24">
-          <LoadingSpinner
-            size="lg"
-            text="Discovering content..."
-            subtext="Curating posts and trending media"
-          />
+          <LoadingSpinner size="md" text="Loading explore" />
         </div>
       ) : posts.length > 0 ? (
-        /* Bento Explore Grid */
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4 auto-rows-[140px] sm:auto-rows-[190px] md:auto-rows-[240px]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 auto-rows-[160px] sm:auto-rows-[200px] md:auto-rows-[240px]">
           {posts.map((post) => {
             const isLarge = post.size === 'large';
 
             return (
-              <motion.div
+              <button
                 key={post.id}
-                whileHover={{ scale: 1.02 }}
+                type="button"
                 onClick={() => setSelectedPost(post)}
-                className={`relative group cursor-pointer overflow-hidden bg-surface rounded-2xl border border-white/5 shadow-md ${
+                className={`relative group cursor-pointer overflow-hidden bg-[#19191b] rounded-xl border border-[#ededed]/[0.08] focus-ring ${
                   isLarge ? 'row-span-2 col-span-1' : ''
                 }`}
               >
@@ -229,69 +232,73 @@ export default function ExplorePage() {
                 ) : (
                   <img
                     src={post.image}
-                    alt="Explore post"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    alt={post.caption || 'Explore post'}
+                    className="w-full h-full object-cover"
                     loading="lazy"
                   />
                 )}
 
                 {post.type === 'reel' && (
-                  <div className="absolute top-3 right-3 text-white drop-shadow-md">
-                    <Film size={18} className="fill-white/80" />
+                  <div className="absolute top-3 right-3 w-7 h-7 rounded-md bg-black/60 flex items-center justify-center text-[#ededed]">
+                    <Film className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </div>
                 )}
 
-                {/* Hover Backdrop Overlay with Likes */}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-5 transition-opacity duration-300 backdrop-blur-[2px]">
-                  <div className="flex items-center gap-1.5 text-white font-bold text-xs sm:text-sm">
-                    <span className="text-primary-pink">♥</span> {post.likes}
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-5 transition-opacity duration-150">
+                  <div className="flex items-center gap-1.5 text-[#ededed] font-mono text-[13px] tabular-nums">
+                    <Heart className="w-4 h-4" strokeWidth={1.5} />
+                    <span>{post.likes}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-white font-bold text-xs sm:text-sm">
-                    <span>💬</span> {post.comments}
+                  <div className="flex items-center gap-1.5 text-[#ededed] font-mono text-[13px] tabular-nums">
+                    <MessageSquare className="w-4 h-4" strokeWidth={1.5} />
+                    <span>{post.comments}</span>
                   </div>
                 </div>
-              </motion.div>
+              </button>
             );
           })}
         </div>
       ) : (
-        <div className="glass-panel rounded-3xl p-12 text-center border border-white/5 my-12">
-          <div className="w-12 h-12 rounded-2xl bg-white/5 mx-auto flex items-center justify-center text-zinc-500 mb-3">
-            <Compass className="w-6 h-6" />
+        <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-12 text-center my-12">
+          <div className="w-10 h-10 rounded-lg bg-[#232325] border border-[#ededed]/[0.08] mx-auto flex items-center justify-center text-[#85858b] mb-3">
+            <Compass className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </div>
-          <h4 className="font-bold text-base text-white mb-1">No media found</h4>
-          <p className="text-xs text-zinc-400">Try a different search query or explore all categories.</p>
+          <h2 className="text-[15px] font-medium text-[#ededed] mb-1">No media found</h2>
+          <p className="text-[13px] text-[#a1a1a6]">Try another search term or switch categories</p>
         </div>
       )}
 
       {/* Post Modal */}
       <AnimatePresence>
         {selectedPost && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md">
-            {/* Mobile Header Bar */}
-            <div className="fixed top-0 inset-x-0 h-14 bg-bg-darker/90 backdrop-blur-md border-b border-white/5 flex items-center px-4 justify-between z-50 md:hidden">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-sm">
+            <div className="fixed top-0 inset-x-0 h-14 bg-[#0f0f10] border-b border-[#ededed]/[0.08] flex items-center px-4 justify-between z-50 md:hidden">
               <button
+                type="button"
                 onClick={() => setSelectedPost(null)}
-                className="text-zinc-300 hover:text-white flex items-center gap-1.5 text-xs font-bold"
+                className="text-[#ededed] flex items-center gap-1.5 text-[13px] font-medium cursor-pointer"
               >
-                <ArrowLeft size={18} /> Back
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+                <span>Back</span>
               </button>
-              <span className="text-xs font-bold text-white uppercase tracking-wider">Post Details</span>
-              <div className="w-8" />
+              <span className="text-[14px] font-medium text-[#ededed]">Post</span>
+              <div className="w-12" />
             </div>
 
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full h-full md:h-auto md:max-w-lg overflow-y-auto hide-scrollbar md:rounded-3xl"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full h-full md:h-auto md:max-w-lg overflow-y-auto hide-scrollbar"
             >
               <button
+                type="button"
                 onClick={() => setSelectedPost(null)}
-                className="hidden md:block absolute top-4 right-4 z-50 p-2 bg-black/60 hover:bg-black/90 rounded-full text-white transition-colors backdrop-blur-md cursor-pointer"
+                className="hidden md:flex absolute top-3 right-3 z-50 w-9 h-9 bg-[#19191b] border border-[#ededed]/[0.1] hover:bg-[#232325] rounded-lg text-[#ededed] items-center justify-center transition-colors duration-150 cursor-pointer"
                 aria-label="Close"
               >
-                <X size={20} />
+                <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
               </button>
               <div className="min-h-full flex flex-col justify-center pt-16 md:pt-0">
                 <PostCard post={selectedPost} />

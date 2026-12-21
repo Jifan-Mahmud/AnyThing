@@ -3,21 +3,18 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
   Heart,
-  MessageCircle,
+  MessageSquare,
   Send,
   MoreHorizontal,
   Music,
   Volume2,
   VolumeX,
   X,
-  Loader2,
-  Smile,
-  Sparkles,
+  Play,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Avatar from '../../../components/ui/Avatar';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { motion, AnimatePresence } from 'motion/react';
 
 const MOCK_REELS = [
   {
@@ -25,22 +22,22 @@ const MOCK_REELS = [
     video: 'https://res.cloudinary.com/mmquu2ps/video/upload/v1785047869/posts/nixnmu8iap3w0vqhajeb.mp4',
     username: 'jason_creativ',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Jason',
-    caption: 'Neon obsidian vibes only. ✨ What do you think of this aesthetic? #neon #cyberpunk #design',
-    music: 'Original Audio - jason_creativ',
-    likes: '124K',
-    comments: 1204,
-    shares: '15K',
+    caption: 'Late night studio lighting test #design #motion',
+    music: 'Original audio - jason_creativ',
+    likes: 342,
+    comments: 28,
+    shares: 14,
   },
   {
     id: 'mock2',
     video: 'https://res.cloudinary.com/mmquu2ps/video/upload/v1783952896/posts/pttivngorgifmzfkdj27.mp4',
     username: 'sarah_codes',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-    caption: 'Building the next evolution of social media, one line at a time. 💻🔥 #coding #setup #developer',
-    music: 'Trending Song - Lofi Beats',
-    likes: '89K',
-    comments: 432,
-    shares: '8K',
+    caption: 'Small desk setup update before editing the next clip #workspace',
+    music: 'Lofi beats - original mix',
+    likes: 218,
+    comments: 19,
+    shares: 9,
   },
 ];
 
@@ -50,7 +47,6 @@ const ReelItem = ({ reel, isActive, isMuted, toggleMute }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
-
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [recentComments, setRecentComments] = useState([]);
@@ -105,9 +101,10 @@ const ReelItem = ({ reel, isActive, isMuted, toggleMute }) => {
     }
   };
 
+  const likeCount = typeof reel.likes === 'number' ? (isLiked ? reel.likes + 1 : reel.likes) : reel.likes;
+
   return (
-    <div className="relative h-full w-full max-w-md mx-auto snap-start bg-black flex items-center justify-center overflow-hidden shrink-0 snap-always select-none">
-      {/* Video element */}
+    <div className="relative h-full w-full max-w-md mx-auto snap-start bg-[#0f0f10] flex items-center justify-center overflow-hidden shrink-0 snap-always select-none md:border-x md:border-[#ededed]/[0.08]">
       <video
         ref={videoRef}
         src={reel.video}
@@ -119,120 +116,127 @@ const ReelItem = ({ reel, isActive, isMuted, toggleMute }) => {
         playsInline
       />
 
-      {/* Play/Pause overlay */}
       {!isPlaying && !showComments && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="w-16 h-16 bg-black/50 rounded-full flex items-center justify-center backdrop-blur-md shadow-2xl">
-            <div className="w-0 h-0 border-t-8 border-t-transparent border-l-[16px] border-l-white border-b-8 border-b-transparent ml-1"></div>
+          <div className="w-12 h-12 bg-black/55 border border-white/15 rounded-full flex items-center justify-center">
+            <Play className="w-5 h-5 text-[#ededed] fill-[#ededed] ml-0.5" strokeWidth={1.5} />
           </div>
         </div>
       )}
 
-      {/* Top Controls (Mute) */}
+      {/* Top Mute Control */}
       <div className="absolute top-4 right-4 z-20">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
+        <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             toggleMute();
           }}
-          className="p-2.5 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-black/70 transition shadow-lg cursor-pointer"
-          aria-label="Toggle audio"
+          className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.12] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+          aria-label={isMuted ? 'Unmute' : 'Mute'}
         >
-          {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-        </motion.button>
+          {isMuted ? (
+            <VolumeX className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          ) : (
+            <Volume2 className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          )}
+        </button>
       </div>
 
-      {/* Right side floating action buttons */}
+      {/* Bottom Scrim */}
+      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none z-10" />
+
+      {/* Right Action Rail */}
       <div
-        className={`absolute bottom-24 right-4 flex flex-col items-center gap-5 z-20 transition-opacity duration-300 ${
+        className={`absolute bottom-20 right-4 flex flex-col items-center gap-4 z-20 transition-opacity duration-150 ${
           showComments ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.85 }}
-          className="flex flex-col items-center gap-1 group cursor-pointer"
+        <button
+          type="button"
+          className="flex flex-col items-center gap-1 cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             setIsLiked(!isLiked);
           }}
+          aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
         >
-          <div className="p-3 bg-black/50 rounded-full group-hover:bg-black/70 transition backdrop-blur-xl border border-white/10 shadow-lg">
+          <div className="w-10 h-10 bg-[#141415]/80 border border-[#ededed]/[0.12] rounded-lg hover:bg-[#232325] flex items-center justify-center transition-colors duration-150">
             <Heart
-              size={24}
-              className={isLiked ? 'fill-primary-pink text-primary-pink drop-shadow-[0_0_12px_rgba(255,75,152,0.8)]' : 'text-white'}
+              className={`w-[18px] h-[18px] ${
+                isLiked ? 'fill-[#ff2e83] text-[#ff2e83]' : 'text-[#ededed]'
+              }`}
+              strokeWidth={1.5}
             />
           </div>
-          <span className="text-white text-[11px] font-bold drop-shadow-md">{reel.likes}</span>
-        </motion.button>
+          <span className="font-mono text-[11px] text-[#ededed] tabular-nums">{likeCount}</span>
+        </button>
 
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.85 }}
-          className="flex flex-col items-center gap-1 group cursor-pointer"
+        <button
+          type="button"
+          className="flex flex-col items-center gap-1 cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             setShowComments(true);
           }}
+          aria-label="Open comments"
         >
-          <div className="p-3 bg-black/50 rounded-full group-hover:bg-black/70 transition backdrop-blur-xl border border-white/10 shadow-lg">
-            <MessageCircle size={24} className="text-white" />
+          <div className="w-10 h-10 bg-[#141415]/80 border border-[#ededed]/[0.12] rounded-lg hover:bg-[#232325] flex items-center justify-center transition-colors duration-150">
+            <MessageSquare className="w-[18px] h-[18px] text-[#ededed]" strokeWidth={1.5} />
           </div>
-          <span className="text-white text-[11px] font-bold drop-shadow-md">
+          <span className="font-mono text-[11px] text-[#ededed] tabular-nums">
             {(reel.comments + recentComments.length).toLocaleString()}
           </span>
-        </motion.button>
-
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.85 }}
-          className="flex flex-col items-center gap-1 group cursor-pointer"
-        >
-          <div className="p-3 bg-black/50 rounded-full group-hover:bg-black/70 transition backdrop-blur-xl border border-white/10 shadow-lg">
-            <Send size={24} className="text-white -mt-0.5" />
-          </div>
-          <span className="text-white text-[11px] font-bold drop-shadow-md">{reel.shares}</span>
-        </motion.button>
-
-        <button className="p-3 bg-black/50 rounded-full hover:bg-black/70 transition backdrop-blur-xl border border-white/10 mt-1 cursor-pointer">
-          <MoreHorizontal size={20} className="text-white" />
         </button>
 
-        <div
-          className="w-9 h-9 mt-3 rounded-full border-2 border-primary-pink overflow-hidden animate-spin shadow-neon-pink"
-          style={{ animationDuration: '6s' }}
+        <button
+          type="button"
+          className="flex flex-col items-center gap-1 cursor-pointer"
+          aria-label="Share reel"
         >
-          <img src={reel.avatar} alt="music cover" className="w-full h-full object-cover" />
-        </div>
+          <div className="w-10 h-10 bg-[#141415]/80 border border-[#ededed]/[0.12] rounded-lg hover:bg-[#232325] flex items-center justify-center transition-colors duration-150">
+            <Send className="w-[18px] h-[18px] text-[#ededed]" strokeWidth={1.5} />
+          </div>
+          <span className="font-mono text-[11px] text-[#ededed] tabular-nums">{reel.shares}</span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="More options"
+          className="w-10 h-10 bg-[#141415]/80 border border-[#ededed]/[0.12] rounded-lg hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+        >
+          <MoreHorizontal className="w-[18px] h-[18px] text-[#ededed]" strokeWidth={1.5} />
+        </button>
       </div>
 
-      {/* Bottom Creator Info & Caption */}
+      {/* Bottom Creator Info */}
       <div
-        className={`absolute bottom-6 left-4 right-20 z-20 transition-opacity duration-300 ${
+        className={`absolute bottom-6 left-4 right-20 z-20 transition-opacity duration-150 ${
           showComments ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        <div className="flex items-center gap-3 mb-2.5">
-          <div className="cursor-pointer" onClick={goToProfile}>
-            <Avatar src={reel.avatar} size="sm" className="border border-white/30 shadow-lg" />
-          </div>
-          <span
-            className="text-white font-bold text-sm drop-shadow-md hover:text-primary-pink transition-colors cursor-pointer"
+        <div className="flex items-center gap-2.5 mb-2">
+          <button type="button" className="cursor-pointer rounded-full" onClick={goToProfile}>
+            <Avatar src={reel.avatar} alt={reel.username} size="sm" />
+          </button>
+          <button
+            type="button"
+            className="text-[#ededed] font-medium text-[14px] hover:underline underline-offset-4 cursor-pointer"
             onClick={goToProfile}
           >
             @{reel.username}
-          </span>
+          </button>
           {reel.username !== 'you' && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsFollowing(!isFollowing);
               }}
-              className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+              className={`h-7 px-2.5 text-[12px] font-medium rounded-md transition-colors duration-150 cursor-pointer ${
                 isFollowing
-                  ? 'bg-white/20 text-white backdrop-blur-md border border-white/30'
-                  : 'bg-primary-pink text-white shadow-md shadow-primary-pink/30 hover:bg-primary-pink-hover'
+                  ? 'bg-[#232325]/90 text-[#ededed] border border-[#ededed]/[0.12]'
+                  : 'bg-[#ededed] text-[#0f0f10] hover:bg-white'
               }`}
             >
               {isFollowing ? 'Following' : 'Follow'}
@@ -240,90 +244,71 @@ const ReelItem = ({ reel, isActive, isMuted, toggleMute }) => {
           )}
         </div>
 
-        <p className="text-white text-xs sm:text-sm mb-3 drop-shadow-md line-clamp-2 leading-relaxed">
+        <p className="text-[#ededed] text-[13px] mb-2.5 line-clamp-2 leading-5">
           {reel.caption}
         </p>
 
-        <div className="flex items-center gap-2 text-white bg-black/50 w-max px-3 py-1.5 rounded-full backdrop-blur-xl border border-white/10 shadow-lg">
-          <Music size={13} className="animate-pulse text-primary-pink" />
-          <span className="text-[11px] font-semibold">{reel.music}</span>
+        <div className="inline-flex items-center gap-2 text-[#ededed] bg-[#141415]/80 px-2.5 py-1 rounded-md border border-[#ededed]/[0.1]">
+          <Music className="w-3.5 h-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
+          <span className="text-[12px]">{reel.music}</span>
         </div>
       </div>
 
-      {/* Comments Bottom Sheet Overlay */}
+      {/* Comments Sheet */}
       {showComments && (
-        <div className="absolute inset-0 z-30 flex flex-col justify-end bg-black/70 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="h-[65%] w-full bg-surface rounded-t-3xl flex flex-col shadow-2xl border-t border-white/10 animate-in slide-in-from-bottom-full duration-300">
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-white/5 relative">
-              <div className="w-10 h-1 bg-white/20 rounded-full absolute top-2.5 left-1/2 -translate-x-1/2" />
-              <h3 className="text-white font-bold text-sm text-center flex-1 mt-2">Comments</h3>
+        <div className="absolute inset-0 z-30 flex flex-col justify-end bg-black/70">
+          <div className="h-[65%] w-full bg-[#19191b] rounded-t-2xl flex flex-col border-t border-[#ededed]/[0.08]">
+            <div className="h-12 flex items-center justify-between px-4 border-b border-[#ededed]/[0.08] shrink-0">
+              <h3 className="text-[#ededed] font-medium text-[14px]">Comments</h3>
               <button
+                type="button"
                 onClick={() => setShowComments(false)}
-                className="p-1.5 text-zinc-400 hover:text-white rounded-full transition-colors mt-2 cursor-pointer"
+                aria-label="Close comments"
+                className="w-8 h-8 text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer"
               >
-                <X size={18} />
+                <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Comments Stream */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
-              <div className="flex gap-3">
-                <Avatar src={reel.avatar} size="sm" />
-                <div>
-                  <span className="font-bold text-white text-xs mr-2">{reel.username}</span>
-                  <span className="text-xs text-zinc-300">{reel.caption}</span>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <Avatar src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" size="sm" />
-                <div>
-                  <span className="font-bold text-white text-xs mr-2">alex_dev</span>
-                  <span className="text-xs text-zinc-300">This aesthetic is gorgeous! 🔥</span>
-                </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex gap-2.5">
+                <Avatar src={reel.avatar} alt={reel.username} size="sm" />
+                <p className="text-[13px] leading-5 text-[#a1a1a6]">
+                  <span className="font-medium text-[#ededed] mr-2">{reel.username}</span>
+                  <span>{reel.caption}</span>
+                </p>
               </div>
 
               {recentComments.map((comment, idx) => (
-                <div key={idx} className="flex gap-3 animate-in slide-in-from-right-4 fade-in">
-                  <Avatar src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me" size="sm" />
-                  <div>
-                    <span className="font-bold text-white text-xs mr-2">{comment.username}</span>
-                    <span className="text-xs text-zinc-300">{comment.text}</span>
-                  </div>
+                <div key={idx} className="flex gap-2.5">
+                  <Avatar src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me" alt="You" size="sm" />
+                  <p className="text-[13px] leading-5 text-[#a1a1a6]">
+                    <span className="font-medium text-[#ededed] mr-2">{comment.username}</span>
+                    <span>{comment.text}</span>
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* Comment Input */}
-            <div className="p-3 border-t border-white/5 bg-bg-darker">
-              <div className="flex items-center gap-3 bg-surface rounded-full px-4 py-2.5 border border-white/10">
-                <Avatar src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me" size="sm" />
-                <div className="flex-1 relative flex items-center">
-                  <input
-                    type="text"
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Add a comment..."
-                    className="w-full bg-transparent text-xs sm:text-sm text-white focus:outline-none placeholder-zinc-500 font-medium"
-                    autoFocus
-                  />
-                  {!commentText && (
-                    <Smile
-                      size={18}
-                      className="text-zinc-500 hover:text-white cursor-pointer transition-colors absolute right-1"
-                    />
-                  )}
-                </div>
-                {commentText && (
-                  <button
-                    onClick={handleAddComment}
-                    className="text-primary-pink text-xs font-bold hover:text-primary-pink-hover transition-colors px-1 cursor-pointer"
-                  >
-                    Post
-                  </button>
-                )}
+            <div className="p-3 border-t border-[#ededed]/[0.08] bg-[#0f0f10]">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Add a comment"
+                  className="flex-1 h-9 bg-[#232325] rounded-lg px-3 border border-[#ededed]/[0.08] text-[13px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24]"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={handleAddComment}
+                  disabled={!commentText.trim()}
+                  className="h-9 px-3 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[13px] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Post
+                </button>
               </div>
             </div>
           </div>
@@ -358,7 +343,7 @@ export default function ReelsPage() {
             r.author?.avatarUrl ||
             'https://api.dicebear.com/7.x/avataaars/svg?seed=placeholder',
           caption: r.caption || '',
-          music: 'Original Audio',
+          music: 'Original audio',
           likes: r.likeCount || 0,
           comments: 0,
           shares: 0,
@@ -398,22 +383,17 @@ export default function ReelsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-black p-12">
-        <LoadingSpinner
-          size="lg"
-          text="Loading reels..."
-          subtext="Immersive video feed"
-        />
+      <div className="flex h-full w-full items-center justify-center bg-[#141415] p-12">
+        <LoadingSpinner size="md" text="Loading reels" />
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full bg-black flex justify-center">
+    <div className="h-full w-full bg-[#141415] flex justify-center">
       <div
         ref={containerRef}
-        className="h-full w-full max-w-md overflow-y-scroll snap-y snap-mandatory scroll-smooth flex flex-col hide-scrollbar relative"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        className="h-full w-full max-w-md overflow-y-scroll snap-y snap-mandatory flex flex-col hide-scrollbar relative"
       >
         {reels.map((reel, index) => (
           <ReelItem

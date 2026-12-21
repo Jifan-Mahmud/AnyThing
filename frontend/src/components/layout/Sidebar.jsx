@@ -3,34 +3,33 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import {
+  Home,
+  Film,
+  Compass,
+  MessageSquare,
+  Bell,
+  User,
+  Plus,
+  LogOut,
+} from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import BrandLogo from '../ui/BrandLogo';
-import {
-  House,
-  Video,
-  Compass,
-  Envelope,
-  Bell,
-  Person,
-  Plus,
-  ArrowRightFromSquare,
-} from '@gravity-ui/icons';
-import { motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
+
+const NAV_ITEMS = [
+  { name: 'Home', path: '/app', icon: Home },
+  { name: 'Reels', path: '/app/reels', icon: Film },
+  { name: 'Explore', path: '/app/explore', icon: Compass },
+  { name: 'Messages', path: '/app/messages', icon: MessageSquare },
+  { name: 'Notifications', path: '/app/notifications', icon: Bell },
+  { name: 'Profile', path: '/app/profile', icon: User },
+];
 
 const Sidebar = ({ onOpenCreatePost }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-
-  const navItems = [
-    { name: 'Home', path: '/app', icon: House },
-    { name: 'Reels', path: '/app/reels', icon: Video },
-    { name: 'Explore', path: '/app/explore', icon: Compass },
-    { name: 'Messages', path: '/app/messages', icon: Envelope },
-    { name: 'Notifications', path: '/app/notifications', icon: Bell },
-    { name: 'Profile', path: '/app/profile', icon: Person },
-  ];
 
   const checkIsActive = (itemPath) => {
     if (itemPath === '/app') {
@@ -40,91 +39,95 @@ const Sidebar = ({ onOpenCreatePost }) => {
   };
 
   return (
-    <div className="flex flex-col h-full py-6 px-4 sm:px-5 border-r border-white/5 bg-bg-darker/95 backdrop-blur-2xl select-none">
-      {/* Brand Typographic Logo Header */}
-      <div className="mb-8 px-3">
+    <div className="flex flex-col h-full p-4 border-r border-[#ededed]/[0.08] bg-[#0f0f10] select-none">
+      {/* Brand Wordmark */}
+      <div className="h-10 px-2 mb-6 flex items-center">
         <BrandLogo size="md" onClick={() => router.push('/app')} />
       </div>
 
-      {/* Navigation Items */}
-      <nav className="flex-1 space-y-1.5">
-        {navItems.map((item) => {
+      {/* Navigation Group */}
+      <p className="px-2 mb-2 text-[12px] leading-4 text-[#85858b]">Menu</p>
+      <nav className="flex-1 flex flex-col gap-1" aria-label="Main navigation">
+        {NAV_ITEMS.map((item) => {
           const isActive = checkIsActive(item.path);
           const Icon = item.icon;
           return (
-            <Link key={item.name} href={item.path} className="block">
-              <motion.div
-                whileHover={{ x: 4, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                className={`relative flex items-center gap-3.5 px-3.5 py-3 rounded-2xl font-semibold text-sm transition-all duration-200 ${
-                  isActive
-                    ? 'text-white bg-primary-pink/15 border border-primary-pink/30 shadow-md shadow-primary-pink/10'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-              >
-                {/* Active Indicator Glow Pip */}
-                {isActive && (
-                  <motion.div
-                    layoutId="activeSidebarIndicator"
-                    className="absolute left-0 w-1.5 h-6 bg-gradient-to-b from-[#ff2e83] to-[#ffa07a] rounded-r-full shadow-neon-pink"
-                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                  />
-                )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-primary-pink' : 'text-zinc-400'}`} />
-                <span className="tracking-tight">{item.name}</span>
-              </motion.div>
+            <Link
+              key={item.name}
+              href={item.path}
+              className={`relative h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-[14px] leading-5 font-medium transition-colors duration-150 focus-ring ${
+                isActive
+                  ? 'bg-[#232325] text-[#ededed] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                  : 'text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#19191b]'
+              }`}
+            >
+              {isActive && (
+                <span
+                  className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#ff2e83]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="w-5 h-5 flex items-center justify-center shrink-0">
+                <Icon
+                  className={`w-[18px] h-[18px] ${isActive ? 'text-[#ededed]' : 'text-[#85858b]'}`}
+                  strokeWidth={1.5}
+                />
+              </span>
+              <span className="truncate">{item.name}</span>
             </Link>
           );
         })}
 
-        {/* Create Post Action Button with Hot Pink to Soft Peach Sunset Gradient */}
-        <div className="pt-3">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+        {/* Primary Action */}
+        <div className="pt-4">
+          <button
+            type="button"
             onClick={onOpenCreatePost}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#ff2e83] to-[#ffa07a] text-white font-bold text-sm shadow-lg shadow-[#ff2e83]/25 hover:shadow-[#ff2e83]/40 transition-all cursor-pointer"
+            className="w-full h-9 px-4 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[14px] font-medium flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-ring"
           >
-            <Plus className="w-5 h-5" />
-            <span className="tracking-tight">Create Post</span>
-          </motion.button>
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
+            <span>Create</span>
+          </button>
         </div>
       </nav>
 
-      {/* Bottom User Profile Section */}
-      <div className="mt-auto pt-4 border-t border-white/5 space-y-2">
+      {/* Bottom User Section */}
+      <div className="mt-auto pt-4 border-t border-[#ededed]/[0.08] space-y-1">
         {user ? (
           <>
-            <motion.div
-              whileHover={{ scale: 1.02 }}
+            <button
+              type="button"
               onClick={() => router.push('/app/profile')}
-              className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 cursor-pointer transition-colors"
+              className="w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-[#19191b] transition-colors duration-150 text-left cursor-pointer focus-ring"
             >
               <Avatar
                 src={user.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=placeholder'}
                 alt={user.name || user.username}
-                size="md"
+                size="sm"
               />
-              <div className="flex-1 overflow-hidden min-w-0">
-                <h3 className="text-xs font-bold truncate text-white">
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] leading-4 font-medium text-[#ededed] truncate">
                   {user.name || user.username}
-                </h3>
-                <p className="text-[11px] text-zinc-400 truncate">@{user.username}</p>
+                </p>
+                <p className="text-[12px] leading-4 text-[#85858b] truncate mt-0.5">
+                  @{user.username}
+                </p>
               </div>
-            </motion.div>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
+              type="button"
               onClick={logout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+              className="w-full h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-[14px] text-[#a1a1a6] hover:text-[#e5484d] hover:bg-[#19191b] transition-colors duration-150 cursor-pointer focus-ring"
             >
-              <ArrowRightFromSquare className="w-4 h-4 text-zinc-500 hover:text-rose-400" />
-              <span>Log Out</span>
-            </motion.button>
+              <span className="w-5 h-5 flex items-center justify-center shrink-0">
+                <LogOut className="w-4 h-4" strokeWidth={1.5} />
+              </span>
+              <span>Log out</span>
+            </button>
           </>
         ) : (
-          <div className="text-xs text-zinc-500 text-center py-2">Not logged in</div>
+          <p className="text-[12px] text-[#85858b] px-2 py-2">Not signed in</p>
         )}
       </div>
     </div>

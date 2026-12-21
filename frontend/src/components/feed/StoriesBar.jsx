@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import Avatar from '../ui/Avatar';
 import { Plus } from 'lucide-react';
+import Avatar from '../ui/Avatar';
 import StoryViewerModal from './StoryViewerModal';
 import StoryEditorModal from './StoryEditorModal';
-import { motion } from 'motion/react';
 
 const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUploaded }) => {
   const fileInputRef = useRef(null);
@@ -21,17 +20,13 @@ const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUpl
 
   return (
     <>
-      <div className="glass-panel rounded-3xl p-3 sm:p-4 mb-6 border border-white/5 shadow-xl sm:max-w-xl md:max-w-2xl mx-auto w-full">
-        <div
-          className="flex items-center gap-4 overflow-x-auto py-1 px-1 hide-scrollbar"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          {/* Current User Story Add / View */}
-          <div className="flex flex-col items-center gap-1.5 cursor-pointer shrink-0">
+      <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-4 mb-6 max-w-xl md:max-w-2xl mx-auto w-full">
+        <div className="flex items-center gap-4 overflow-x-auto hide-scrollbar">
+          {/* Current User Story */}
+          <div className="flex flex-col items-center gap-2 shrink-0 w-16">
             <div className="relative">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+              <button
+                type="button"
                 onClick={() => {
                   if (hasMyStory && myStory) {
                     setActiveStoryUser(myStory);
@@ -39,31 +34,34 @@ const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUpl
                     fileInputRef.current?.click();
                   }
                 }}
-                className="transition-transform"
+                className="block rounded-full cursor-pointer focus-ring"
+                aria-label={hasMyStory ? 'View your story' : 'Add to your story'}
               >
                 <Avatar
                   src={
                     currentUser?.avatarUrl ||
                     'https://api.dicebear.com/7.x/avataaars/svg?seed=placeholder'
                   }
+                  alt="Your story"
                   size="lg"
                   hasStory={hasMyStory}
                 />
-              </motion.div>
-              <motion.button
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+              </button>
+              <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="absolute bottom-0 right-0 bg-gradient-to-tr from-[#ff2e83] to-[#ffa07a] text-white rounded-full p-1 border-2 border-bg-darker shadow-md shadow-[#ff2e83]/30 cursor-pointer"
+                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-[#ededed] hover:bg-white text-[#0f0f10] rounded-full flex items-center justify-center border-2 border-[#19191b] transition-colors duration-150 cursor-pointer"
                 aria-label="Add story"
               >
-                <Plus size={14} strokeWidth={3} />
-              </motion.button>
+                <Plus className="w-3 h-3" strokeWidth={2} />
+              </button>
             </div>
-            <span className="text-[11px] font-semibold text-zinc-400">Your Story</span>
+            <span className="text-[12px] leading-4 text-[#a1a1a6] truncate w-full text-center">
+              Your story
+            </span>
             <input
               type="file"
               ref={fileInputRef}
@@ -75,18 +73,17 @@ const StoriesBar = ({ stories = [], currentUser, hasMyStory, myStory, onStoryUpl
 
           {/* Friends Stories */}
           {stories.map((story) => (
-            <motion.div
+            <button
               key={story.id || story._id}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex flex-col items-center gap-1.5 cursor-pointer shrink-0"
+              type="button"
               onClick={() => setActiveStoryUser(story)}
+              className="flex flex-col items-center gap-2 shrink-0 w-16 cursor-pointer focus-ring rounded-lg"
             >
-              <Avatar src={story.avatar} size="lg" hasStory={!story.viewed} />
-              <span className="text-[11px] font-semibold text-zinc-400 truncate w-16 text-center">
+              <Avatar src={story.avatar} alt={story.username} size="lg" hasStory={!story.viewed} />
+              <span className="text-[12px] leading-4 text-[#a1a1a6] truncate w-full text-center">
                 {story.username}
               </span>
-            </motion.div>
+            </button>
           ))}
         </div>
       </div>

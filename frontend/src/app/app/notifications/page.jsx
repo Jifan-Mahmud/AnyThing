@@ -12,13 +12,12 @@ import {
   Video,
   Bell,
   Trash2,
-  Sparkles,
+  MessageSquare,
 } from 'lucide-react';
+import { toast } from 'react-toastify';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { useAuth } from '../../../context/AuthContext';
 import { useSocket } from '../../../context/SocketContext';
-import { toast } from 'react-toastify';
-import { motion } from 'motion/react';
 
 const timeAgo = (date) => {
   const now = new Date();
@@ -31,49 +30,49 @@ const timeAgo = (date) => {
 };
 
 const NotifIcon = ({ type }) => {
-  const base = 'w-4 h-4';
+  const cls = 'w-3 h-3 text-[#a1a1a6]';
   switch (type) {
     case 'like':
-      return <Heart className={`${base} text-rose-400`} fill="currentColor" />;
+      return <Heart className={cls} strokeWidth={1.5} />;
     case 'follow':
-      return <UserPlus className={`${base} text-blue-400`} />;
+      return <UserPlus className={cls} strokeWidth={1.5} />;
     case 'comment':
-      return <ImageIcon className={`${base} text-amber-400`} />;
+      return <MessageSquare className={cls} strokeWidth={1.5} />;
     case 'post':
-      return <ImageIcon className={`${base} text-primary-pink`} />;
+      return <ImageIcon className={cls} strokeWidth={1.5} />;
     case 'reel':
-      return <Film className={`${base} text-[#ffa07a]`} />;
+      return <Film className={cls} strokeWidth={1.5} />;
     case 'story':
-      return <BookImage className={`${base} text-emerald-400`} />;
+      return <BookImage className={cls} strokeWidth={1.5} />;
     case 'audio_call':
-      return <Phone className={`${base} text-emerald-400`} />;
+      return <Phone className={cls} strokeWidth={1.5} />;
     case 'video_call':
-      return <Video className={`${base} text-sky-400`} />;
+      return <Video className={cls} strokeWidth={1.5} />;
     default:
-      return <Bell className={`${base} text-zinc-400`} />;
+      return <Bell className={cls} strokeWidth={1.5} />;
   }
 };
 
-const notifText = (type, senderName) => {
+const notifText = (type) => {
   switch (type) {
     case 'follow':
-      return `${senderName} started following you.`;
+      return 'started following you';
     case 'like':
-      return `${senderName} liked your post.`;
+      return 'liked your post';
     case 'comment':
-      return `${senderName} commented on your post.`;
+      return 'commented on your post';
     case 'post':
-      return `${senderName} shared a new post.`;
+      return 'shared a new post';
     case 'reel':
-      return `${senderName} shared a new reel.`;
+      return 'shared a new reel';
     case 'story':
-      return `${senderName} added a new story.`;
+      return 'added a new story';
     case 'audio_call':
-      return `${senderName} called you (Audio).`;
+      return 'called you (audio)';
     case 'video_call':
-      return `${senderName} called you (Video).`;
+      return 'called you (video)';
     default:
-      return `${senderName} interacted with you.`;
+      return 'interacted with you';
   }
 };
 
@@ -115,7 +114,7 @@ export default function NotificationsPage() {
     const handler = (notif) => {
       setNotifications((prev) => [notif, ...prev]);
       setUnreadCount((prev) => prev + 1);
-      toast.info(`🔔 ${notifText(notif.type, notif.sender?.username || 'Someone')}`, {
+      toast.info(`${notif.sender?.username || 'Someone'} ${notifText(notif.type)}`, {
         autoClose: 3000,
         onClick: () => router.push('/app/notifications'),
       });
@@ -146,7 +145,7 @@ export default function NotificationsPage() {
     await fetch('/api/notifications', { method: 'DELETE', headers, credentials: 'include' });
     setNotifications([]);
     setUnreadCount(0);
-    toast.success('All notifications cleared');
+    toast.success('Notifications cleared');
   };
 
   const handleMarkRead = async (id) => {
@@ -201,31 +200,27 @@ export default function NotificationsPage() {
   const renderGroup = (label, items) => {
     if (!items.length) return null;
     return (
-      <div key={label} className="space-y-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-3">
-          <span>{label}</span>
-          <div className="flex-1 h-px bg-white/5" />
-        </h2>
-        <div className="space-y-2">
+      <section key={label} className="space-y-2">
+        <h2 className="text-[12px] text-[#85858b] px-1">{label}</h2>
+        <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl divide-y divide-[#ededed]/[0.06] overflow-hidden">
           {items.map((notif) => {
             const sender = notif.sender;
             const isFollowType = notif.type === 'follow';
             const isFollowing = followingMap[sender?._id];
 
             return (
-              <motion.div
+              <div
                 key={notif._id}
-                whileHover={{ scale: 1.01, x: 2 }}
                 onClick={() => handleNotifClick(notif)}
-                className={`flex items-center gap-3.5 p-3 sm:p-4 rounded-2xl cursor-pointer transition-all border ${
-                  !notif.read
-                    ? 'bg-primary-pink/10 border-primary-pink/25 shadow-sm shadow-primary-pink/10'
-                    : 'glass-panel border-white/5 hover:border-white/10'
+                className={`flex items-center gap-3 p-4 cursor-pointer transition-colors duration-150 ${
+                  !notif.read ? 'bg-[#232325]/60 hover:bg-[#232325]' : 'hover:bg-[#232325]/40'
                 }`}
               >
-                {!notif.read && (
-                  <div className="w-2 h-2 rounded-full bg-primary-pink shadow-neon-pink shrink-0" />
-                )}
+                <div className="w-2 flex justify-center shrink-0">
+                  {!notif.read && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e83]" aria-label="Unread" />
+                  )}
+                </div>
 
                 <div className="relative shrink-0">
                   <img
@@ -233,89 +228,87 @@ export default function NotificationsPage() {
                       sender?.avatarUrl ||
                       `https://api.dicebear.com/7.x/avataaars/svg?seed=${sender?.username}`
                     }
-                    alt={sender?.username}
-                    className="w-11 h-11 rounded-full object-cover border border-white/10 bg-surface"
+                    alt={sender?.username || 'User'}
+                    className="w-10 h-10 rounded-full object-cover border border-[#ededed]/[0.08] bg-[#141415]"
                   />
-                  <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-bg-darker rounded-full flex items-center justify-center border border-white/10 shadow-md">
+                  <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-[#19191b] rounded-full flex items-center justify-center border border-[#ededed]/[0.12]">
                     <NotifIcon type={notif.type} />
                   </div>
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-white leading-relaxed">
-                    <span className="font-bold hover:text-primary-pink transition-colors">
-                      {sender?.username}
-                    </span>{' '}
-                    <span className="text-zinc-300 font-medium">
-                      {notifText(notif.type, '').replace(sender?.username, '').trim()}
-                    </span>
+                  <p className="text-[14px] leading-5 text-[#a1a1a6]">
+                    <span className="font-medium text-[#ededed]">{sender?.username}</span>{' '}
+                    {notifText(notif.type)}
                   </p>
-                  <span className="text-[10px] text-zinc-500 font-semibold mt-0.5 block">
+                  <span className="font-mono text-[12px] text-[#85858b] tabular-nums">
                     {timeAgo(notif.createdAt)}
                   </span>
                 </div>
 
                 {isFollowType ? (
-                  <motion.button
-                    whileTap={{ scale: 0.95 }}
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleFollowBack(sender?._id);
                     }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    className={`h-8 px-3 rounded-lg text-[12px] font-medium transition-colors duration-150 shrink-0 cursor-pointer focus-ring ${
                       isFollowing
-                        ? 'bg-white/5 border border-white/10 text-zinc-400 hover:text-white'
-                        : 'bg-primary-pink text-white hover:bg-primary-pink-hover shadow-md shadow-primary-pink/25'
+                        ? 'bg-[#232325] border border-[#ededed]/[0.08] text-[#ededed]'
+                        : 'bg-[#ededed] hover:bg-white text-[#0f0f10]'
                     }`}
                   >
-                    {isFollowing ? 'Following' : 'Follow Back'}
-                  </motion.button>
+                    {isFollowing ? 'Following' : 'Follow back'}
+                  </button>
                 ) : notif.imageUrl || notif.refPost?.imageUrl || notif.refStory?.mediaUrl ? (
                   <img
                     src={notif.imageUrl || notif.refPost?.imageUrl || notif.refStory?.mediaUrl}
                     alt=""
-                    className="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/10"
+                    className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#ededed]/[0.08]"
                   />
                 ) : null}
-              </motion.div>
+              </div>
             );
           })}
         </div>
-      </div>
+      </section>
     );
   };
 
   return (
-    <div className="flex flex-col h-full w-full max-w-2xl mx-auto px-4 py-6 md:py-8 sm:px-6 md:px-8">
+    <div className="flex flex-col min-h-full w-full max-w-2xl mx-auto px-4 sm:px-6 md:px-8 py-6 md:py-8">
       {/* Header */}
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-start gap-4 mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black italic tracking-tight text-white flex items-center gap-2">
-            <span>Notifi<span className="text-primary-pink text-glow">cations</span></span>
-            <Sparkles className="w-4 h-4 text-primary-pink" />
+          <h1 className="text-[28px] leading-8 tracking-[-0.02em] font-medium text-[#ededed]">
+            Notifications
           </h1>
           {unreadCount > 0 && (
-            <p className="text-xs text-zinc-400 mt-1 font-medium">
-              <span className="text-primary-pink font-bold">{unreadCount}</span> new unread
+            <p className="font-mono text-[12px] text-[#85858b] mt-1 tabular-nums">
+              {unreadCount} unread
             </p>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           {unreadCount > 0 && (
             <button
+              type="button"
               onClick={handleMarkAllRead}
-              className="text-xs font-bold text-primary-pink hover:text-primary-pink-hover transition-colors cursor-pointer"
+              className="h-8 px-3 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/[0.08] text-[12px] font-medium text-[#ededed] transition-colors duration-150 cursor-pointer focus-ring"
             >
               Mark all read
             </button>
           )}
           {notifications.length > 0 && (
             <button
+              type="button"
               onClick={handleClearAll}
-              className="p-2 hover:bg-white/5 rounded-full transition-colors text-zinc-500 hover:text-rose-400 cursor-pointer"
+              className="w-8 h-8 hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 text-[#85858b] hover:text-[#e5484d] cursor-pointer focus-ring"
               title="Clear all"
+              aria-label="Clear all notifications"
             >
-              <Trash2 size={16} />
+              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
             </button>
           )}
         </div>
@@ -323,24 +316,20 @@ export default function NotificationsPage() {
 
       {loading ? (
         <div className="flex justify-center py-24">
-          <LoadingSpinner
-            size="lg"
-            text="Loading notifications..."
-            subtext="Checking for new activity"
-          />
+          <LoadingSpinner size="md" text="Loading notifications" />
         </div>
       ) : notifications.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-12 text-center border border-white/5 my-12">
-          <Bell size={48} className="text-zinc-600 mb-3 mx-auto" />
-          <h3 className="text-base font-bold text-white mb-1">No notifications yet</h3>
-          <p className="text-xs text-zinc-400 max-w-xs mx-auto">
-            When someone follows you or interacts with your posts, you will see it here.
+        <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-12 text-center my-8">
+          <Bell className="w-6 h-6 text-[#85858b] mb-3 mx-auto" strokeWidth={1.5} />
+          <h2 className="text-[15px] font-medium text-[#ededed] mb-1">No notifications yet</h2>
+          <p className="text-[13px] text-[#a1a1a6] max-w-xs mx-auto">
+            Follows, likes, comments, and calls will show up here
           </p>
         </div>
       ) : (
         <div className="space-y-6">
           {renderGroup('Today', today)}
-          {renderGroup('This Week', thisWeek)}
+          {renderGroup('This week', thisWeek)}
           {renderGroup('Earlier', earlier)}
         </div>
       )}

@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Camera, Loader2 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import { useAuth } from '../../context/AuthContext';
 
 const EditProfileModal = ({ isOpen, onClose, onUpdateSuccess }) => {
   const { user, updateProfile } = useAuth();
@@ -60,40 +60,43 @@ const EditProfileModal = ({ isOpen, onClose, onUpdateSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-surface w-full max-w-md rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-[#19191b] w-full max-w-md rounded-2xl overflow-hidden border border-[#ededed]/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.5)] flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-white/5">
-          <h2 className="text-lg font-bold text-white">Edit Profile</h2>
+        <div className="h-14 flex items-center justify-between px-5 border-b border-[#ededed]/[0.08]">
+          <h2 className="text-[15px] font-medium text-[#ededed]">Edit profile</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-white transition-colors rounded-full hover:bg-white/5"
+            className="w-8 h-8 text-[#85858b] hover:text-[#ededed] transition-colors duration-150 rounded-lg hover:bg-[#232325] flex items-center justify-center cursor-pointer focus-ring"
             disabled={loading}
+            aria-label="Close"
           >
-            <X size={24} />
+            <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Avatar Upload */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="relative group cursor-pointer w-24 h-24 rounded-full overflow-hidden border-2 border-primary-pink shadow-lg">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div className="flex items-center gap-4 pb-1">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden border border-[#ededed]/[0.12] bg-[#232325] shrink-0">
               <img
                 src={avatarPreview || 'https://api.dicebear.com/7.x/avataaars/svg?seed=placeholder'}
-                alt="Avatar Preview"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                alt="Avatar preview"
+                className="w-full h-full object-cover"
               />
               <label
                 htmlFor="avatar-input"
-                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-150 cursor-pointer"
+                aria-label="Change profile photo"
               >
-                <Camera size={24} className="text-white" />
+                <Camera className="w-4 h-4 text-[#ededed]" strokeWidth={1.5} />
               </label>
               <input
                 id="avatar-input"
@@ -104,66 +107,78 @@ const EditProfileModal = ({ isOpen, onClose, onUpdateSuccess }) => {
                 disabled={loading}
               />
             </div>
-            <span className="text-xs font-bold text-primary-pink">Change profile photo</span>
+            <div>
+              <button
+                type="button"
+                onClick={() => document.getElementById('avatar-input')?.click()}
+                className="text-[13px] font-medium text-[#ededed] hover:underline underline-offset-4 cursor-pointer"
+              >
+                Change photo
+              </button>
+              <p className="text-[12px] text-[#85858b] mt-0.5">JPG, PNG, or WebP</p>
+            </div>
           </div>
 
-          {/* Name Field */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Name</label>
+            <label htmlFor="edit-name" className="block text-[13px] font-medium text-[#ededed]">
+              Name
+            </label>
             <input
+              id="edit-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
-              className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-primary-pink/30 transition-all font-medium text-sm"
+              placeholder="Your name"
+              className="w-full h-10 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg px-3 text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150 text-[14px]"
               disabled={loading}
             />
           </div>
 
-          {/* Username Field */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Username</label>
+            <label htmlFor="edit-username" className="block text-[13px] font-medium text-[#ededed]">
+              Username
+            </label>
             <input
+              id="edit-username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="username"
-              className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-primary-pink/30 transition-all font-medium text-sm"
+              className="w-full h-10 bg-[#232325] border border-[#ededed]/[0.08] rounded-lg px-3 text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150 text-[14px]"
               required
               disabled={loading}
             />
           </div>
 
-          {/* Bio Field */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Bio</label>
+            <label htmlFor="edit-bio" className="block text-[13px] font-medium text-[#ededed]">
+              Bio
+            </label>
             <textarea
+              id="edit-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell us about yourself..."
+              placeholder="Short bio"
               rows={3}
-              className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-primary-pink/30 transition-all font-medium text-sm resize-none"
+              className="w-full bg-[#232325] border border-[#ededed]/[0.08] rounded-lg p-3 text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150 text-[14px] resize-none"
               disabled={loading}
             />
           </div>
 
-          {/* Submit Button */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary-pink hover:bg-primary-pink-hover text-white font-bold py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-50 shadow-lg shadow-primary-pink/25"
+            className="w-full h-10 bg-[#ededed] hover:bg-white text-[#0f0f10] font-medium rounded-lg transition-[background-color,transform] duration-150 active:scale-[0.98] flex items-center justify-center gap-2 mt-2 disabled:opacity-50 cursor-pointer text-[14px] focus-ring"
           >
             {loading ? (
               <>
-                <Loader2 className="animate-spin" size={20} />
-                Saving Changes...
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                <span>Saving</span>
               </>
             ) : (
-              'Save Changes'
+              <span>Save changes</span>
             )}
-          </motion.button>
+          </button>
         </form>
       </motion.div>
     </div>

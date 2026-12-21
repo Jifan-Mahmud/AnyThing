@@ -13,29 +13,32 @@ const Avatar = ({ src, alt, size = 'md', hasStory = false, isOnline = false, cla
   return (
     <div className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
       {hasStory ? (
-        <div className="rounded-full bg-gradient-to-tr from-[#ff2e83] via-[#ff6584] to-[#ffa07a] p-[2.5px] shadow-sm shadow-[#ff2e83]/25">
-          <div className={`rounded-full overflow-hidden ${currentSize} ring-2 ring-bg-darker`}>
+        <div className="rounded-full border-2 border-[#ff2e83] p-0.5">
+          <div className={`rounded-full overflow-hidden ${currentSize} bg-[#19191b]`}>
             <img
               src={src || 'https://api.dicebear.com/7.x/avataaars/svg?seed=fallback'}
               alt={alt || 'Avatar'}
-              className="w-full h-full object-cover rounded-full bg-surface"
+              className="w-full h-full object-cover"
               loading="lazy"
             />
           </div>
         </div>
       ) : (
-        <div className={`rounded-full overflow-hidden ${currentSize} border border-white/10 bg-surface`}>
+        <div className={`rounded-full overflow-hidden ${currentSize} border border-[#ededed]/[0.08] bg-[#19191b]`}>
           <img
             src={src || 'https://api.dicebear.com/7.x/avataaars/svg?seed=fallback'}
             alt={alt || 'Avatar'}
-            className="w-full h-full object-cover rounded-full"
+            className="w-full h-full object-cover"
             loading="lazy"
           />
         </div>
       )}
 
       {isOnline && (
-        <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-bg-darker rounded-full ring-1 ring-emerald-400/50" />
+        <span
+          className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#4cc38a] border-2 border-[#141415] rounded-full"
+          aria-label="Online"
+        />
       )}
     </div>
   );

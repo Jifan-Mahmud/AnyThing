@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Music, Sparkles, Type, Smile, ChevronRight, Play } from 'lucide-react';
+import { X, Music, Type, Smile, ChevronRight, Play } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 
 const MOCK_MUSIC = [
   { id: 1, title: 'Stay With Me', artist: 'Lofi Girl' },
@@ -35,7 +35,7 @@ const StoryEditorModal = ({ isOpen, onClose, mediaFile, onStoryShared }) => {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        toast.success('Shared to Your Story! 🌟');
+        toast.success('Shared to your story');
         if (onStoryShared) onStoryShared(data.data);
         onClose();
       } else {
@@ -43,7 +43,7 @@ const StoryEditorModal = ({ isOpen, onClose, mediaFile, onStoryShared }) => {
       }
     } catch (err) {
       console.error(err);
-      toast.error('Network error: Failed to share story');
+      toast.error('Failed to share story');
     }
   };
 
@@ -51,75 +51,90 @@ const StoryEditorModal = ({ isOpen, onClose, mediaFile, onStoryShared }) => {
   const isVideo = mediaFile.type.startsWith('video/');
 
   return (
-    <div className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex items-center justify-center">
+    <div className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 md:p-4">
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="relative w-full max-w-md h-full md:h-[90vh] md:rounded-3xl overflow-hidden bg-bg-darker flex flex-col border border-white/10"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full max-w-md h-full md:h-[85vh] md:rounded-2xl overflow-hidden bg-[#0f0f10] flex flex-col border border-[#ededed]/[0.08]"
       >
-        {/* Media Preview */}
         <div className="flex-1 relative">
           {isVideo ? (
             <video src={mediaUrl} className="w-full h-full object-cover" autoPlay loop muted />
           ) : (
-            <img src={mediaUrl} alt="Story Preview" className="w-full h-full object-cover" />
+            <img src={mediaUrl} alt="Story preview" className="w-full h-full object-cover" />
           )}
 
-          {/* Floating Controls */}
-          <div className="absolute top-6 left-0 right-0 px-4 flex items-center justify-between z-20">
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60 transition-colors"
+              aria-label="Close"
+              className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.1] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
             >
-              <X size={24} />
+              <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </button>
-            <div className="flex gap-3">
-              <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                <Type size={20} />
-              </button>
-              <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                <Smile size={20} />
-              </button>
-              <button className="p-2 bg-black/40 rounded-full text-white backdrop-blur-md hover:bg-black/60">
-                <Sparkles size={20} />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                aria-label="Add text"
+                className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.1] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+              >
+                <Type className="w-4 h-4" strokeWidth={1.5} />
               </button>
               <button
+                type="button"
+                aria-label="Add sticker"
+                className="w-9 h-9 bg-[#141415]/80 border border-[#ededed]/[0.1] rounded-lg text-[#ededed] hover:bg-[#232325] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+              >
+                <Smile className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                aria-label="Select music"
                 onClick={() => setIsMusicOpen(!isMusicOpen)}
-                className={`p-2 rounded-full backdrop-blur-md transition-colors ${
-                  selectedMusic ? 'bg-primary-pink text-white' : 'bg-black/40 text-white hover:bg-black/60'
+                className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+                  selectedMusic
+                    ? 'bg-[#ededed] text-[#0f0f10] border-transparent'
+                    : 'bg-[#141415]/80 border-[#ededed]/[0.1] text-[#ededed] hover:bg-[#232325]'
                 }`}
               >
-                <Music size={20} />
+                <Music className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          {/* Music Selection Overlay */}
           {isMusicOpen && (
-            <div className="absolute inset-0 z-30 bg-black/85 backdrop-blur-lg p-6 flex flex-col animate-in fade-in zoom-in-95">
+            <div className="absolute inset-0 z-30 bg-[#141415]/95 p-6 flex flex-col">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-white font-bold text-xl">Music</h3>
-                <button onClick={() => setIsMusicOpen(false)} className="text-white">
-                  <X size={24} />
+                <h3 className="text-[#ededed] font-medium text-[16px]">Music</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsMusicOpen(false)}
+                  aria-label="Close music"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] cursor-pointer"
+                >
+                  <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
                 </button>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-2">
                 {MOCK_MUSIC.map((song) => (
                   <button
                     key={song.id}
+                    type="button"
                     onClick={() => {
                       setSelectedMusic(song);
                       setIsMusicOpen(false);
                     }}
-                    className="w-full flex items-center gap-4 p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition-colors"
+                    className="w-full flex items-center gap-3 p-3 rounded-xl bg-[#19191b] hover:bg-[#232325] border border-[#ededed]/[0.08] transition-colors duration-150 cursor-pointer"
                   >
-                    <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-primary-pink">
-                      <Play size={20} fill="currentColor" />
+                    <div className="w-9 h-9 bg-[#232325] rounded-lg flex items-center justify-center text-[#ededed] shrink-0">
+                      <Play className="w-4 h-4" strokeWidth={1.5} />
                     </div>
                     <div className="text-left">
-                      <p className="text-white font-bold">{song.title}</p>
-                      <p className="text-gray-500 text-sm">{song.artist}</p>
+                      <p className="text-[14px] text-[#ededed] font-medium">{song.title}</p>
+                      <p className="text-[12px] text-[#85858b]">{song.artist}</p>
                     </div>
                   </button>
                 ))}
@@ -127,35 +142,30 @@ const StoryEditorModal = ({ isOpen, onClose, mediaFile, onStoryShared }) => {
             </div>
           )}
 
-          {/* Music Indicator */}
           {selectedMusic && !isMusicOpen && (
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-md p-4 rounded-xl flex items-center gap-3 border border-white/20 animate-bounce">
-              <div className="w-8 h-8 bg-primary-pink rounded-full flex items-center justify-center text-white">
-                <Music size={16} />
-              </div>
+            <div className="absolute top-16 left-4 bg-[#141415]/85 px-3 py-2 rounded-lg flex items-center gap-2 border border-[#ededed]/[0.1]">
+              <Music className="w-3.5 h-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
               <div>
-                <p className="text-white text-sm font-bold leading-tight">{selectedMusic.title}</p>
-                <p className="text-white/60 text-[10px]">{selectedMusic.artist}</p>
+                <p className="text-[#ededed] text-[12px] font-medium leading-tight">{selectedMusic.title}</p>
+                <p className="text-[#85858b] text-[11px]">{selectedMusic.artist}</p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 bg-transparent absolute bottom-0 left-0 right-0 z-20">
-          <div className="flex items-center justify-between gap-4">
-            <button className="flex-1 py-3 px-4 bg-white/10 backdrop-blur-md rounded-full text-white font-bold text-sm flex items-center justify-center gap-2">
-              Your Story
-            </button>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleShare}
-              className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-black shadow-lg"
-            >
-              <ChevronRight size={24} />
-            </motion.button>
+        <div className="p-4 bg-gradient-to-t from-[#0f0f10] to-transparent absolute bottom-0 left-0 right-0 z-20 flex items-center gap-3">
+          <div className="flex-1 h-10 px-4 bg-[#19191b]/90 border border-[#ededed]/[0.1] rounded-lg text-[#ededed] text-[13px] flex items-center justify-center">
+            Your story
           </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Share story"
+            className="h-10 px-4 bg-[#ededed] hover:bg-white rounded-lg flex items-center gap-1.5 text-[#0f0f10] text-[13px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            <span>Share</span>
+            <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
       </motion.div>
     </div>

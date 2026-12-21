@@ -1,12 +1,21 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Video, Phone, MoreVertical, Plus, Smile, Send, Check, CheckCheck, Mic } from 'lucide-react';
+import {
+  Video,
+  Phone,
+  MoreVertical,
+  Plus,
+  Smile,
+  Send,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+} from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCall } from '../../context/CallContext';
-import { motion, AnimatePresence } from 'motion/react';
 
 const EMOJIS = ['😂', '❤️', '🔥', '👍', '✨', '😍', '😢', '🙌', '🎉', '🥺', '💯', '😊'];
 
@@ -54,17 +63,11 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
 
   if (!conversation) {
     return (
-      <div className="hidden md:flex flex-1 items-center justify-center flex-col text-zinc-500 bg-bg-darker relative overflow-hidden select-none">
-        <div className="aurora-bg w-96 h-96 bg-primary-pink/10 top-1/3 left-1/3" />
-        <div className="relative z-10 flex flex-col items-center text-center p-6">
-          <div className="w-20 h-20 rounded-3xl glass-panel flex items-center justify-center mb-5 border border-white/10 shadow-2xl">
-            <Send size={32} className="text-primary-pink text-glow" />
-          </div>
-          <h3 className="text-2xl font-black text-white tracking-tight mb-2">Direct Messages</h3>
-          <p className="text-sm text-zinc-400 max-w-xs">
-            Select a conversation on the left to start sending real-time messages and media.
-          </p>
-        </div>
+      <div className="hidden md:flex flex-1 items-center justify-center flex-col bg-[#141415] p-6 text-center">
+        <h2 className="text-[16px] font-medium text-[#ededed] mb-1">Direct messages</h2>
+        <p className="text-[13px] text-[#a1a1a6] max-w-xs">
+          Select a conversation on the left to start messaging
+        </p>
       </div>
     );
   }
@@ -75,52 +78,34 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
     {};
 
   return (
-    <div className="flex flex-col h-full flex-1 bg-bg-darker relative overflow-hidden">
-      {/* Ambient background glow */}
-      <div
-        className="aurora-bg w-80 h-80 bg-primary-pink/10 -top-20 -right-20 pointer-events-none"
-        style={{ animationDuration: '18s' }}
-      />
-
+    <div className="flex flex-col h-full flex-1 bg-[#141415] relative overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-white/5 bg-bg-darker/80 backdrop-blur-xl z-10 sticky top-0 shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-[#ededed]/[0.08] bg-[#141415] z-10 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
+            type="button"
             onClick={onBack}
-            className="md:hidden p-1.5 -ml-1 text-zinc-400 hover:text-white rounded-full transition-colors"
+            className="md:hidden w-8 h-8 -ml-1 text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer"
             aria-label="Back to contacts"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-5 h-5"
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
+            <ChevronLeft className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
-          <div className="relative">
-            <Avatar src={otherParticipant.avatarUrl} size="md" isOnline={true} />
-          </div>
-          <div>
-            <h3 className="font-bold text-sm text-white tracking-tight leading-tight">
+          <Avatar src={otherParticipant.avatarUrl} alt={otherParticipant.username} size="sm" isOnline={true} />
+          <div className="min-w-0">
+            <h2 className="font-medium text-[14px] leading-5 text-[#ededed] truncate">
               {otherParticipant.username}
-            </h3>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <p className="text-[11px] text-zinc-400 font-medium">Online now</p>
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" aria-hidden="true" />
+              <p className="text-[12px] leading-4 text-[#85858b]">Online</p>
             </div>
           </div>
         </div>
 
         {/* Call & Action Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
             onClick={() =>
               startCall(
                 otherParticipant._id,
@@ -129,14 +114,13 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
                 otherParticipant.avatarUrl
               )
             }
-            className="p-2 sm:p-2.5 text-zinc-400 hover:text-primary-pink hover:bg-white/5 rounded-full transition-all cursor-pointer"
+            className="w-9 h-9 text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer focus-ring"
             aria-label="Start video call"
           >
-            <Video size={19} />
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
+            <Video className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
             onClick={() =>
               startCall(
                 otherParticipant._id,
@@ -145,53 +129,53 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
                 otherParticipant.avatarUrl
               )
             }
-            className="p-2 sm:p-2.5 text-zinc-400 hover:text-primary-pink hover:bg-white/5 rounded-full transition-all cursor-pointer"
+            className="w-9 h-9 text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer focus-ring"
             aria-label="Start audio call"
           >
-            <Phone size={19} />
-          </motion.button>
+            <Phone className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          </button>
           <button
-            className="p-2 sm:p-2.5 text-zinc-400 hover:text-white hover:bg-white/5 rounded-full transition-all"
+            type="button"
+            className="w-9 h-9 text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer focus-ring"
             aria-label="More options"
           >
-            <MoreVertical size={19} />
+            <MoreVertical className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
       {/* Messages Stream */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 z-0 scroll-smooth">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
         {messages.map((msg) => {
           const isMe = (msg.senderId?._id || msg.senderId) === user?._id;
           return (
-            <motion.div
+            <div
               key={msg._id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex ${isMe ? 'justify-end' : 'justify-start'} group`}
+              className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`flex max-w-[80%] sm:max-w-[70%] gap-2.5 ${
+                className={`flex max-w-[80%] sm:max-w-[70%] gap-2 ${
                   isMe ? 'flex-row-reverse' : 'flex-row'
                 } items-end`}
               >
                 <Avatar
                   src={isMe ? myAvatar : otherParticipant?.avatarUrl}
+                  alt={isMe ? 'You' : otherParticipant?.username}
                   size="sm"
-                  className="mb-3 shrink-0"
+                  className="mb-5 shrink-0"
                 />
                 <div className="flex flex-col">
                   <div
-                    className={`px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md leading-relaxed whitespace-pre-wrap ${
+                    className={`px-3.5 py-2 text-[14px] leading-5 whitespace-pre-wrap rounded-xl ${
                       isMe
-                        ? 'bg-gradient-to-tr from-primary-pink to-[#ff1c7a] text-white rounded-2xl rounded-br-xs shadow-primary-pink/20'
-                        : 'glass-panel text-zinc-200 rounded-2xl rounded-bl-xs border border-white/10'
+                        ? 'bg-[#ededed] text-[#0f0f10] rounded-br-sm'
+                        : 'bg-[#19191b] text-[#ededed] border border-[#ededed]/[0.08] rounded-bl-sm'
                     }`}
                   >
                     {msg.text}
                   </div>
                   <div
-                    className={`flex items-center gap-1 mt-1 text-[10px] text-zinc-500 font-medium ${
+                    className={`flex items-center gap-1 mt-1 font-mono text-[11px] text-[#85858b] tabular-nums ${
                       isMe ? 'justify-end' : 'justify-start'
                     }`}
                   >
@@ -202,86 +186,86 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
                       })}
                     </span>
                     {isMe && (
-                      <span className={msg.seen ? 'text-primary-pink' : 'text-zinc-500'}>
-                        {msg.seen ? <CheckCheck size={13} /> : <Check size={13} />}
+                      <span className={msg.seen ? 'text-[#ff2e83]' : 'text-[#85858b]'}>
+                        {msg.seen ? (
+                          <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        ) : (
+                          <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        )}
                       </span>
                     )}
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           );
         })}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Message Input Bar */}
-      <div className="p-3 sm:p-4 border-t border-white/5 bg-bg-darker/90 backdrop-blur-xl z-10">
-        <div className="flex items-end gap-2 bg-surface/80 p-1.5 rounded-full relative border border-white/10 focus-within:border-primary-pink/40 shadow-inner">
-          {/* Emoji Popover */}
-          <AnimatePresence>
-            {showEmojis && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                className="absolute bottom-full right-4 mb-3 bg-surface border border-white/10 rounded-2xl p-3 shadow-2xl glass-panel z-50"
-              >
-                <div className="grid grid-cols-6 gap-2">
-                  {EMOJIS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      onClick={() => addEmoji(emoji)}
-                      className="text-lg hover:scale-125 transition-transform p-1 cursor-pointer"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+      {/* Composer */}
+      <div className="p-3 sm:p-4 border-t border-[#ededed]/[0.08] bg-[#141415] shrink-0">
+        <div className="flex items-end gap-2 bg-[#19191b] p-1.5 rounded-xl relative border border-[#ededed]/[0.08] focus-within:border-[#ededed]/[0.24] transition-colors duration-150">
+          {showEmojis && (
+            <div className="absolute bottom-full right-0 mb-2 bg-[#19191b] border border-[#ededed]/[0.1] rounded-xl p-2 shadow-[0_8px_24px_rgba(0,0,0,0.4)] z-50">
+              <div className="grid grid-cols-6 gap-1">
+                {EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => addEmoji(emoji)}
+                    className="w-8 h-8 rounded-md hover:bg-[#232325] text-[16px] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-          <button className="p-2.5 text-zinc-400 hover:text-white rounded-full transition-colors shrink-0">
-            <Plus size={20} />
+          <button
+            type="button"
+            aria-label="Attach file"
+            className="w-9 h-9 text-[#85858b] hover:text-[#ededed] hover:bg-[#232325] rounded-lg flex items-center justify-center transition-colors duration-150 shrink-0 cursor-pointer"
+          >
+            <Plus className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
 
-          <div className="flex-1 relative">
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Write a message..."
-              className="w-full bg-transparent text-white py-2.5 px-2 focus:outline-none text-xs sm:text-sm resize-none max-h-32 min-h-[40px] border-none font-medium placeholder-zinc-500"
-              rows={1}
-            />
-          </div>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Write a message"
+            className="flex-1 bg-transparent text-[#ededed] py-2 px-1 focus:outline-none text-[14px] leading-5 resize-none max-h-32 min-h-[36px] placeholder:text-[#85858b]"
+            rows={1}
+          />
 
-          <div className="flex items-center gap-1 pr-1 pb-0.5">
-            <button
-              onClick={() => setShowEmojis(!showEmojis)}
-              className={`p-2 rounded-full transition-colors shrink-0 cursor-pointer ${
-                showEmojis
-                  ? 'text-primary-pink bg-primary-pink/15'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Smile size={19} />
-            </button>
+          <button
+            type="button"
+            onClick={() => setShowEmojis(!showEmojis)}
+            aria-label="Insert emoji"
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors duration-150 shrink-0 cursor-pointer ${
+              showEmojis
+                ? 'text-[#ededed] bg-[#232325]'
+                : 'text-[#85858b] hover:text-[#ededed] hover:bg-[#232325]'
+            }`}
+          >
+            <Smile className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          </button>
 
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={handleSend}
-              disabled={!message.trim()}
-              className={`p-2.5 rounded-full transition-all duration-200 shrink-0 flex items-center justify-center cursor-pointer ${
-                message.trim()
-                  ? 'bg-primary-pink text-white hover:bg-primary-pink-hover shadow-lg shadow-primary-pink/30 scale-100 opacity-100'
-                  : 'bg-white/5 text-zinc-500 scale-90 opacity-40 pointer-events-none'
-              }`}
-            >
-              <Send size={16} className="ml-0.5" />
-            </motion.button>
-          </div>
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={!message.trim()}
+            aria-label="Send message"
+            className={`w-9 h-9 rounded-lg shrink-0 flex items-center justify-center transition-[background-color,color,opacity] duration-150 ${
+              message.trim()
+                ? 'bg-[#ededed] text-[#0f0f10] hover:bg-white cursor-pointer'
+                : 'bg-[#232325] text-[#85858b] opacity-50 cursor-not-allowed'
+            }`}
+          >
+            <Send className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
       </div>
     </div>

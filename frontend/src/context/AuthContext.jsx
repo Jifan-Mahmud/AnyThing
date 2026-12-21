@@ -68,7 +68,7 @@ export const AuthProvider = ({ children }) => {
         throw new Error(msg);
       }
 
-      toast.success('Welcome back! 🎉');
+      toast.success('Signed in');
       await checkSession();
       return { success: true };
     } catch (err) {
@@ -80,8 +80,8 @@ export const AuthProvider = ({ children }) => {
   // Sign up
   const signup = async (name, email, password, avatarFile, bio) => {
     try {
-      if (!name.trim()) throw new Error('Name is required.');
-      if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+      if (!name.trim()) throw new Error('Name is required');
+      if (password.length < 8) throw new Error('Password must be at least 8 characters');
 
       const res = await fetch(`${API_BASE}/auth/sign-up/email`, {
         method: 'POST',
@@ -100,7 +100,7 @@ export const AuthProvider = ({ children }) => {
         throw new Error(msg);
       }
 
-      toast.success('Account created! Welcome to AnyThing 🚀');
+      toast.success('Account created');
       await checkSession();
 
       if (avatarFile || bio) {
@@ -144,7 +144,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('auth_token');
       }
       setUser(null);
-      toast.info('Logged out successfully.');
+      toast.info('Logged out');
     }
   };
 
@@ -163,7 +163,7 @@ export const AuthProvider = ({ children }) => {
         throw new Error(data.message || 'Failed to update profile.');
       }
 
-      toast.success('Profile updated! ✨');
+      toast.success('Profile updated');
       setUser(data.data);
       return { success: true };
     } catch (err) {
@@ -192,7 +192,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('auth_token', data.data.token);
       }
       setUser(data.data.user);
-      toast.success('Welcome back with Google! 🎉');
+      toast.success('Signed in with Google');
       return { success: true, user: data.data.user };
     } catch (err) {
       toast.error(err.message || 'Google sign-in failed');

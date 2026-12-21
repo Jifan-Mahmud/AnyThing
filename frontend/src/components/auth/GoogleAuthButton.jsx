@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -14,7 +13,6 @@ export default function GoogleAuthButton({ text = 'Continue with Google', classN
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Dynamically load Google Identity Services script for One-Tap and GIS support
     if (typeof window === 'undefined') return;
 
     const handleCredential = async (response) => {
@@ -37,7 +35,6 @@ export default function GoogleAuthButton({ text = 'Continue with Google', classN
           cancel_on_tap_outside: true,
         });
 
-        // Prompt Google One-Tap if available
         try {
           window.google.accounts.id.prompt();
         } catch {
@@ -66,7 +63,6 @@ export default function GoogleAuthButton({ text = 'Continue with Google', classN
     setLoading(true);
     const result = await signInWithGoogle();
     if (result?.redirect) {
-      // Browser redirected to Google OAuth
       return;
     }
     setLoading(false);
@@ -76,23 +72,20 @@ export default function GoogleAuthButton({ text = 'Continue with Google', classN
   };
 
   return (
-    <motion.button
-      whileHover={{ scale: 1.015 }}
-      whileTap={{ scale: 0.985 }}
+    <button
       type="button"
       onClick={handleClick}
       disabled={loading}
-      className={`w-full relative flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-[#ff2e83]/40 text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-black/20 group cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+      className={`w-full h-11 flex items-center justify-center gap-2.5 px-4 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/[0.08] text-[#ededed] text-[14px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-ring ${className}`}
     >
       {loading ? (
         <>
-          <Loader2 className="w-5 h-5 text-soft-peach animate-spin" />
-          <span className="text-zinc-300">Connecting to Google...</span>
+          <Loader2 className="w-4 h-4 text-[#a1a1a6] animate-spin" strokeWidth={1.5} />
+          <span className="text-[#a1a1a6]">Connecting</span>
         </>
       ) : (
         <>
-          {/* Official Google 4-Color SVG Logo */}
-          <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="#4285F4"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -110,11 +103,9 @@ export default function GoogleAuthButton({ text = 'Continue with Google', classN
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
             />
           </svg>
-          <span className="tracking-wide group-hover:text-white transition-colors">
-            {text}
-          </span>
+          <span>{text}</span>
         </>
       )}
-    </motion.button>
+    </button>
   );
 }

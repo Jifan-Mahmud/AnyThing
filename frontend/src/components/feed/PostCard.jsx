@@ -2,12 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { MessageCircle, Send, Bookmark, MoreHorizontal, Smile, Sparkles } from 'lucide-react';
-import { Heart, HeartFill } from '@gravity-ui/icons';
-import Avatar from '../ui/Avatar';
-import { useAuth } from '../../context/AuthContext';
+import {
+  Heart,
+  MessageSquare,
+  Send,
+  Bookmark,
+  MoreHorizontal,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'motion/react';
+import Avatar from '../ui/Avatar';
+import { useAuth } from '../../context/AuthContext';
 
 const formatTimeAgo = (dateStr) => {
   if (!dateStr) return '';
@@ -31,7 +36,6 @@ const PostCard = ({ post }) => {
   const [recentComments, setRecentComments] = useState([]);
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [showHeartBurst, setShowHeartBurst] = useState(false);
-
   const [isFollowing, setIsFollowing] = useState(post.isFollowing || false);
 
   useEffect(() => {
@@ -40,7 +44,7 @@ const PostCard = ({ post }) => {
 
   const handleFollowToggle = async () => {
     if (!currentUser) {
-      toast.error('Please login to follow creators');
+      toast.error('Please sign in to follow creators');
       return;
     }
 
@@ -59,20 +63,20 @@ const PostCard = ({ post }) => {
       const data = await res.json();
       if (res.ok && data.success) {
         setIsFollowing(!isFollowing);
-        toast.success(data.message || (isFollowing ? 'Unfollowed creator' : 'Following creator!'));
+        toast.success(data.message || (isFollowing ? 'Unfollowed' : 'Following'));
       } else {
-        toast.error(data.message || 'Failed to complete request');
+        toast.error(data.message || 'Failed to update follow status');
       }
     } catch (err) {
       console.error(err);
-      toast.error('Failed to toggle follow status');
+      toast.error('Failed to update follow status');
     }
   };
 
   const handleDoubleTap = () => {
     setLiked(true);
     setShowHeartBurst(true);
-    setTimeout(() => setShowHeartBurst(false), 850);
+    setTimeout(() => setShowHeartBurst(false), 600);
   };
 
   const handleAddComment = () => {
@@ -102,18 +106,15 @@ const PostCard = ({ post }) => {
     post.image?.endsWith('.webm');
 
   const displayLikes = liked ? post.likes + 1 : post.likes;
+  const totalComments = (post.comments || 0) + recentComments.length;
 
-  // Render caption with peach highlighted hashtags
   const renderFormattedCaption = (text) => {
     if (!text) return null;
     const parts = text.split(/(#[a-zA-Z0-9_]+)/g);
     return parts.map((part, index) => {
       if (part.startsWith('#')) {
         return (
-          <span
-            key={index}
-            className="text-[#ffa07a] font-semibold hover:underline cursor-pointer"
-          >
+          <span key={index} className="text-[#ededed] hover:underline underline-offset-4 cursor-pointer">
             {part}
           </span>
         );
@@ -123,64 +124,61 @@ const PostCard = ({ post }) => {
   };
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="glass-panel rounded-[26px] sm:rounded-[30px] overflow-hidden mb-6 border border-white/[0.08] hover:border-white/15 transition-all shadow-2xl shadow-black/40 sm:max-w-xl md:max-w-2xl mx-auto w-full select-none"
-    >
-      {/* Post Header */}
-      <div className="flex items-center justify-between px-4 py-3.5 sm:px-5 sm:py-4 border-b border-white/[0.04]">
-        <div className="flex items-center gap-3 cursor-pointer group" onClick={goToProfile}>
-          <motion.div whileHover={{ scale: 1.05 }} className="transition-transform">
-            <Avatar src={post.user?.avatar} size="md" hasStory={post.user?.hasStory} />
-          </motion.div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h4 className="text-sm font-bold text-white group-hover:text-primary-pink transition-colors">
-                {post.user?.username}
-              </h4>
-              <Sparkles className="w-3.5 h-3.5 text-soft-peach" />
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 font-medium">
+    <article className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl overflow-hidden max-w-xl md:max-w-2xl mx-auto w-full">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#ededed]/[0.06]">
+        <button
+          type="button"
+          onClick={goToProfile}
+          className="flex items-center gap-3 text-left cursor-pointer focus-ring rounded-lg"
+        >
+          <Avatar src={post.user?.avatar} alt={post.user?.username} size="sm" hasStory={post.user?.hasStory} />
+          <div className="min-w-0">
+            <p className="text-[14px] leading-5 font-medium text-[#ededed] hover:text-white transition-colors duration-150 truncate">
+              {post.user?.username}
+            </p>
+            <div className="flex items-center gap-1.5 font-mono text-[12px] leading-4 text-[#85858b]">
               <span>{formatTimeAgo(post.timeAgo || post.createdAt)}</span>
               {post.location && (
                 <>
-                  <span>•</span>
-                  <span className="text-zinc-500">{post.location}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-sans truncate">{post.location}</span>
                 </>
               )}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {currentUser && post.user?.id === currentUser._id ? (
-            <button className="text-zinc-400 hover:text-white transition-colors p-2 rounded-full hover:bg-white/5 cursor-pointer">
-              <MoreHorizontal size={19} />
+            <button
+              type="button"
+              aria-label="Post options"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#85858b] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
+            >
+              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </button>
           ) : (
             post.user?.username !== 'jason_creativ' && (
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
+              <button
+                type="button"
                 onClick={handleFollowToggle}
-                className={`text-xs font-bold px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+                className={`h-8 px-3 rounded-lg text-[13px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-ring ${
                   isFollowing
-                    ? 'bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/15 backdrop-blur-md'
-                    : 'bg-gradient-to-r from-[#ff2e83] to-[#ffa07a] text-white shadow-md shadow-[#ff2e83]/30 hover:opacity-95'
+                    ? 'bg-[#232325] hover:bg-[#2a2a2d] text-[#ededed] border border-[#ededed]/[0.08]'
+                    : 'bg-[#ededed] hover:bg-white text-[#0f0f10]'
                 }`}
               >
                 {isFollowing ? 'Following' : 'Follow'}
-              </motion.button>
+              </button>
             )
           )}
         </div>
       </div>
 
-      {/* Post Media Container */}
+      {/* Media Frame */}
       <div
-        className="relative aspect-[4/5] sm:aspect-square md:aspect-[4/5] bg-bg-darker cursor-pointer overflow-hidden group select-none"
+        className="relative aspect-[4/5] sm:aspect-square md:aspect-[4/5] bg-[#0f0f10] cursor-pointer overflow-hidden select-none"
         onDoubleClick={handleDoubleTap}
       >
         {isVideo ? (
@@ -194,183 +192,152 @@ const PostCard = ({ post }) => {
         ) : (
           <img
             src={post.image}
-            alt="Post content"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.01]"
+            alt={post.caption || 'Post image'}
+            className="w-full h-full object-cover"
             loading="lazy"
           />
         )}
 
-        {/* Double-tap Heart Burst Animation */}
         <AnimatePresence>
           {showHeartBurst && (
             <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 1.25, 1], opacity: [0, 1, 0.95] }}
-              exit={{ scale: 1.4, opacity: 0 }}
-              transition={{ duration: 0.6 }}
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 1.1, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 flex items-center justify-center pointer-events-none z-20"
             >
-              <HeartFill className="w-24 h-24 text-primary-pink drop-shadow-[0_0_30px_rgba(255,46,131,0.9)]" />
+              <Heart className="w-16 h-16 text-[#ff2e83] fill-[#ff2e83]" strokeWidth={1.5} />
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Post Actions & Metadata */}
-      <div className="p-4 sm:p-5">
-        {/* Action Buttons Row */}
-        <div className="flex items-center justify-between mb-3.5">
-          <div className="flex items-center gap-5">
-            <motion.button
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.85 }}
+      {/* Actions & Meta */}
+      <div className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
               onClick={() => setLiked(!liked)}
-              className="cursor-pointer transition-colors"
-              aria-label="Like post"
+              aria-label={liked ? 'Unlike post' : 'Like post'}
+              className="w-9 h-9 -ml-2 rounded-lg flex items-center justify-center hover:bg-[#232325] transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-ring"
             >
-              {liked ? (
-                <HeartFill className="w-6 h-6 text-primary-pink drop-shadow-[0_0_12px_rgba(255,46,131,0.7)]" />
-              ) : (
-                <Heart className="w-6 h-6 text-zinc-300 hover:text-white" />
-              )}
-            </motion.button>
+              <Heart
+                className={`w-[18px] h-[18px] ${
+                  liked ? 'text-[#ff2e83] fill-[#ff2e83]' : 'text-[#a1a1a6] hover:text-[#ededed]'
+                }`}
+                strokeWidth={1.5}
+              />
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.85 }}
+            <button
+              type="button"
               onClick={() => setShowCommentBox(!showCommentBox)}
-              className="text-zinc-300 hover:text-white transition-colors cursor-pointer"
-              aria-label="Comments"
+              aria-label="Toggle comments"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
             >
-              <MessageCircle size={23} />
-            </motion.button>
+              <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.5} />
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.85 }}
-              className="text-zinc-300 hover:text-white transition-colors cursor-pointer"
-              aria-label="Share"
+            <button
+              type="button"
+              aria-label="Share post"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
             >
-              <Send size={23} className="-mt-0.5" />
-            </motion.button>
+              <Send className="w-[18px] h-[18px]" strokeWidth={1.5} />
+            </button>
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.15 }}
-            whileTap={{ scale: 0.85 }}
+          <button
+            type="button"
             onClick={() => setSaved(!saved)}
-            className="cursor-pointer transition-colors text-zinc-300 hover:text-white"
-            aria-label="Save"
+            aria-label={saved ? 'Remove bookmark' : 'Save post'}
+            className="w-9 h-9 -mr-2 rounded-lg flex items-center justify-center text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#232325] transition-colors duration-150 cursor-pointer focus-ring"
           >
-            <Bookmark size={23} fill={saved ? 'currentColor' : 'none'} />
-          </motion.button>
+            <Bookmark
+              className={`w-[18px] h-[18px] ${saved ? 'text-[#ededed] fill-[#ededed]' : ''}`}
+              strokeWidth={1.5}
+            />
+          </button>
         </div>
 
-        {/* Social Proof / Likes Counter with Avatar Stack */}
-        <div className="flex items-center gap-2 mb-2.5">
-          {displayLikes > 0 ? (
-            <div className="flex items-center gap-2">
-              <div className="flex -space-x-2 overflow-hidden">
-                <img
-                  className="inline-block h-5 w-5 rounded-full ring-2 ring-bg-darker"
-                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=U1"
-                  alt=""
-                />
-                <img
-                  className="inline-block h-5 w-5 rounded-full ring-2 ring-bg-darker"
-                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=U2"
-                  alt=""
-                />
-                <img
-                  className="inline-block h-5 w-5 rounded-full ring-2 ring-bg-darker"
-                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=U3"
-                  alt=""
-                />
-              </div>
-              <p className="text-xs text-zinc-300 font-medium">
-                Liked by <span className="font-bold text-white">creators</span> and{' '}
-                <span className="font-bold text-white">{displayLikes.toLocaleString()} others</span>
-              </p>
-            </div>
-          ) : (
-            <p className="text-xs text-zinc-400 font-medium">
-              Be the first to <span onClick={() => setLiked(true)} className="text-primary-pink font-bold hover:underline cursor-pointer">like this</span>
-            </p>
-          )}
+        {/* Counts */}
+        <div className="flex items-center gap-3 font-mono text-[12px] leading-4 text-[#85858b] tabular-nums">
+          <span className="text-[#ededed]">{displayLikes.toLocaleString()} {displayLikes === 1 ? 'like' : 'likes'}</span>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => setShowCommentBox(!showCommentBox)}
+            className="hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
+          >
+            {totalComments.toLocaleString()} {totalComments === 1 ? 'comment' : 'comments'}
+          </button>
         </div>
 
         {/* Caption */}
-        <div className="text-xs sm:text-sm leading-relaxed mb-2">
-          <span
-            onClick={goToProfile}
-            className="font-bold text-white mr-2 cursor-pointer hover:text-primary-pink transition-colors"
-          >
-            {post.user?.username}
-          </span>
-          <span className="text-zinc-200">
-            {renderFormattedCaption(post.caption)}
-          </span>
-        </div>
+        {post.caption && (
+          <p className="text-[14px] leading-5 text-[#a1a1a6]">
+            <button
+              type="button"
+              onClick={goToProfile}
+              className="font-medium text-[#ededed] mr-2 hover:underline underline-offset-4 cursor-pointer"
+            >
+              {post.user?.username}
+            </button>
+            <span>{renderFormattedCaption(post.caption)}</span>
+          </p>
+        )}
 
         {/* Recent Comments */}
-        {recentComments.map((comment, idx) => (
-          <div key={idx} className="text-xs sm:text-sm mt-1.5 flex items-start gap-1.5">
-            <span className="font-bold text-white">{comment.username}</span>
-            <span className="text-zinc-300">{comment.text}</span>
+        {recentComments.length > 0 && (
+          <div className="space-y-1.5 pt-1">
+            {recentComments.map((comment, idx) => (
+              <p key={idx} className="text-[13px] leading-5 text-[#a1a1a6]">
+                <span className="font-medium text-[#ededed] mr-2">{comment.username}</span>
+                <span>{comment.text}</span>
+              </p>
+            ))}
           </div>
-        ))}
+        )}
 
-        {/* Comments Link */}
-        <button
-          onClick={() => setShowCommentBox(true)}
-          className="text-zinc-400 text-xs mt-2 hover:text-zinc-200 transition-colors font-medium block cursor-pointer"
-        >
-          View all {post.comments + recentComments.length} comments
-        </button>
-
-        {/* Add Comment Input Bar */}
-        {showCommentBox && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mt-4 pt-3 border-t border-white/5 flex items-center gap-3"
-          >
-            <Avatar
-              src={currentUser?.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Me'}
-              size="sm"
-            />
-            <div className="flex-1 relative flex items-center bg-white/5 rounded-full px-4 py-2 border border-white/10 focus-within:border-primary-pink/50">
+        {/* Comment Input */}
+        <AnimatePresence>
+          {showCommentBox && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-3 border-t border-[#ededed]/[0.06] flex items-center gap-2.5"
+            >
+              <Avatar
+                src={currentUser?.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Me'}
+                alt="Your avatar"
+                size="sm"
+              />
               <input
                 type="text"
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Add a comment..."
-                className="w-full bg-transparent text-xs sm:text-sm text-white focus:outline-none placeholder-zinc-500 font-medium"
+                placeholder="Add a comment"
+                className="flex-1 h-9 bg-[#232325] rounded-lg px-3 border border-[#ededed]/[0.08] text-[13px] text-[#ededed] placeholder:text-[#85858b] focus:outline-none focus:border-[#ededed]/[0.24] transition-colors duration-150"
                 autoFocus
               />
-              {!commentText && (
-                <Smile
-                  size={18}
-                  className="text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                />
-              )}
-            </div>
-            {commentText && (
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+              <button
+                type="button"
                 onClick={handleAddComment}
-                className="text-primary-pink text-xs font-bold hover:text-primary-pink-hover transition-colors px-2 cursor-pointer"
+                disabled={!commentText.trim()}
+                className="h-9 px-3 rounded-lg bg-[#ededed] hover:bg-white text-[#0f0f10] text-[13px] font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
               >
                 Post
-              </motion.button>
-            )}
-          </motion.div>
-        )}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </motion.article>
+    </article>
   );
 };
 
