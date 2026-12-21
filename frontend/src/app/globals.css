@@ -139,6 +139,29 @@ h1, h2, h3, h4, h5, h6 {
   background: #ff2e83 !important;
 }
 
+/* Floating upward emoji animation (landing page) */
+@keyframes flyUp {
+  0% {
+    transform: translateY(105vh) scale(0.75) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-15vh) scale(1.2) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.animate-fly-up {
+  animation: flyUp 16s linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

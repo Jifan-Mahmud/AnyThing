@@ -4,9 +4,15 @@ import React from 'react';
 
 export default function BrandLogo({ size = 'md', className = '', onClick }) {
   const sizeClasses = {
-    sm: 'text-[16px]',
-    md: 'text-[18px]',
-    lg: 'text-[22px]',
+    sm: 'text-[18px]',
+    md: 'text-[22px]',
+    lg: 'text-[28px]',
+  };
+
+  const dotSizes = {
+    sm: 'w-1.5 h-1.5 mb-2',
+    md: 'w-2 h-2 mb-2.5',
+    lg: 'w-2.5 h-2.5 mb-3',
   };
 
   return (
@@ -15,12 +21,18 @@ export default function BrandLogo({ size = 'md', className = '', onClick }) {
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick(e) : undefined}
-      className={`inline-flex items-center gap-2 font-medium tracking-[-0.02em] leading-none text-[#ededed] select-none ${
-        onClick ? 'cursor-pointer hover:text-white transition-colors duration-150 focus-ring rounded' : ''
+      className={`inline-flex items-center font-semibold tracking-[-0.03em] leading-none select-none ${
+        onClick ? 'cursor-pointer transition-opacity duration-150 hover:opacity-90 focus-ring rounded' : ''
       } ${sizeClasses[size] || sizeClasses.md} ${className}`}
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e83] shrink-0" aria-hidden="true" />
-      <span>AnyThing</span>
+      <span className="text-[#ededed]">Any</span>
+      <span className="bg-gradient-to-r from-[#ff2e83] via-[#ff4b98] to-[#ffa07a] bg-clip-text text-transparent">
+        Thing
+      </span>
+      <span
+        className={`rounded-full bg-gradient-to-tr from-[#ff2e83] to-[#ffa07a] ml-1 shrink-0 ${dotSizes[size] || dotSizes.md}`}
+        aria-hidden="true"
+      />
     </span>
   );
 }

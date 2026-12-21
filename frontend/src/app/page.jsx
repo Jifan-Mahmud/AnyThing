@@ -20,6 +20,8 @@ import { useAuth } from '../context/AuthContext';
 
 const EASE = [0.22, 1, 0.36, 1];
 
+const FLOATING_EMOJIS = ['✨', '🔥', '💖', '🚀', '🌟', '⚡', '💫', '🎉'];
+
 const CAPABILITIES = [
   { label: 'Direct messaging', value: 'WebSocket', detail: 'Instant delivery and read receipts' },
   { label: 'Voice and video', value: 'WebRTC', detail: 'Browser-to-browser calling' },
@@ -69,9 +71,12 @@ function ProductPreview() {
         {/* Mini Sidebar Rail */}
         <div className="hidden sm:flex sm:col-span-3 border-r border-[#ededed]/[0.08] p-3 flex-col gap-1 bg-[#0f0f10]">
           <div className="px-2 py-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#ededed]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e83]" />
-              AnyThing
+            <span className="inline-flex items-center text-[13px] font-semibold tracking-[-0.02em]">
+              <span className="text-[#ededed]">Any</span>
+              <span className="bg-gradient-to-r from-[#ff2e83] via-[#ff4b98] to-[#ffa07a] bg-clip-text text-transparent">
+                Thing
+              </span>
+              <span className="w-1 h-1 rounded-full bg-[#ffa07a] ml-0.5 mb-1.5" />
             </span>
           </div>
           {[
@@ -199,7 +204,28 @@ export default function LandingPage() {
   }, [loading, user, router]);
 
   return (
-    <div className="min-h-screen bg-[#141415] text-[#ededed] overflow-x-hidden">
+    <div className="min-h-screen bg-[#141415] text-[#ededed] overflow-x-hidden relative">
+      {/* Floating upward emojis */}
+      <div
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0"
+        aria-hidden="true"
+      >
+        {FLOATING_EMOJIS.map((emoji, idx) => (
+          <div
+            key={idx}
+            className="absolute top-0 animate-fly-up select-none"
+            style={{
+              left: `${6 + ((idx * 12) % 88)}%`,
+              animationDuration: `${14 + (idx % 4) * 3}s`,
+              animationDelay: `-${idx * 2.1}s`,
+              fontSize: '1.5rem',
+            }}
+          >
+            {emoji}
+          </div>
+        ))}
+      </div>
+
       {/* Quiet Navigation Header */}
       <header className="sticky top-0 z-50 h-16 bg-[#141415]/90 backdrop-blur-md border-b border-[#ededed]/[0.08]">
         <div className="max-w-[1280px] mx-auto px-6 h-full flex items-center justify-between">
@@ -223,7 +249,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero: Asymmetric Split */}
-      <section className="max-w-[1280px] mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28">
+      <section className="relative z-10 max-w-[1280px] mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -266,7 +292,7 @@ export default function LandingPage() {
       </section>
 
       {/* Factual Capabilities Strip */}
-      <section className="border-y border-[#ededed]/[0.08] bg-[#0f0f10]">
+      <section className="relative z-10 border-y border-[#ededed]/[0.08] bg-[#0f0f10]/85">
         <div className="max-w-[1280px] mx-auto px-6 py-12">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {CAPABILITIES.map((item) => (
@@ -283,7 +309,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features Grid */}
-      <section className="max-w-[1280px] mx-auto px-6 py-20 lg:py-24">
+      <section className="relative z-10 max-w-[1280px] mx-auto px-6 py-20 lg:py-24">
         <div className="max-w-[36rem] mb-12">
           <h2 className="text-[28px] sm:text-[32px] leading-[1.15] tracking-[-0.02em] font-medium text-[#ededed]">
             Built around how people actually stay in touch
@@ -319,7 +345,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Banner */}
-      <section className="max-w-[1280px] mx-auto px-6 pb-20 lg:pb-24">
+      <section className="relative z-10 max-w-[1280px] mx-auto px-6 pb-20 lg:pb-24">
         <div className="rounded-2xl bg-[#19191b] border border-[#ededed]/[0.08] p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="max-w-[32rem]">
             <h2 className="text-[24px] sm:text-[28px] leading-[1.2] tracking-[-0.02em] font-medium text-[#ededed]">
@@ -340,7 +366,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#ededed]/[0.08] py-8 px-6">
+      <footer className="relative z-10 border-t border-[#ededed]/[0.08] py-8 px-6 bg-[#141415]/90">
         <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#85858b]">
           <BrandLogo size="sm" onClick={() => router.push('/')} />
           <div className="flex items-center gap-6">
