@@ -3,21 +3,21 @@
 import React, { memo } from 'react';
 import { Search } from 'lucide-react';
 import Avatar from '../ui/Avatar';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { ChatListSkeleton } from '../ui/Skeletons';
 
 const ChatList = ({ users, loading, error, onSelectUser }) => {
   if (loading) {
     return (
-      <div className="flex flex-col h-full border-r border-[#ededed]/[0.08] w-full bg-[#0f0f10]">
-        <div className="p-4 border-b border-[#ededed]/[0.08]">
-          <div className="flex items-center justify-between mb-3">
-            <h1 className="text-[16px] font-medium text-[#ededed]">Messages</h1>
+      <div className="flex flex-col h-full border-r border-[#f2f1ef]/[0.07] w-full bg-[#0c0c0e]">
+        <div className="p-4 border-b border-[#f2f1ef]/[0.07] space-y-3">
+          <div className="flex items-center justify-between">
+            <h1 className="font-display text-[17px] font-medium text-[#f2f1ef]">Messages</h1>
           </div>
-          <div className="w-full h-9 rounded-lg bg-[#19191b] border border-[#ededed]/[0.08]" />
+          <div className="w-full h-9 rounded-lg skeleton" />
         </div>
 
-        <div className="flex-1 flex items-center justify-center p-6">
-          <LoadingSpinner size="sm" text="Loading chats" />
+        <div className="flex-1 overflow-y-auto">
+          <ChatListSkeleton />
         </div>
       </div>
     );

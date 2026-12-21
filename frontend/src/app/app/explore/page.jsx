@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, Film, X, ArrowLeft, Compass, Heart, MessageSquare } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import PostCard from '../../../components/feed/PostCard';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { ExploreSkeleton } from '../../../components/ui/Skeletons';
 
 const CATEGORIES = ['All', 'Trending', 'Reels', 'Design', 'Motion', 'Photography'];
 
@@ -199,9 +199,7 @@ export default function ExplorePage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-1 items-center justify-center py-24">
-          <LoadingSpinner size="md" text="Loading explore" />
-        </div>
+        <ExploreSkeleton />
       ) : posts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 auto-rows-[160px] sm:auto-rows-[200px] md:auto-rows-[240px]">
           {posts.map((post) => {
@@ -286,10 +284,10 @@ export default function ExplorePage() {
             </div>
 
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
               className="relative w-full h-full md:h-auto md:max-w-lg overflow-y-auto hide-scrollbar"
             >
               <button

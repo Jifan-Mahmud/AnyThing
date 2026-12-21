@@ -84,8 +84,9 @@ const CallOverlay = () => {
   // 1. INCOMING CALL
   if (callState === 'incoming') {
     return (
-      <div className="fixed inset-0 z-50 bg-[#0f0f10]/95 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-xs bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-8 flex flex-col items-center text-center">
+      <div className="fixed inset-0 z-50 bg-[#0c0c0e]/95 flex flex-col items-center justify-center p-6">
+        <div className="bezel-outer w-full max-w-xs">
+          <div className="bezel-inner p-8 flex flex-col items-center text-center">
           <div className="w-24 h-24 rounded-full overflow-hidden border border-[#ededed]/[0.12] bg-[#232325] mb-5">
             <img
               src={otherUser?.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Elena'}
@@ -121,6 +122,7 @@ const CallOverlay = () => {
               </div>
               <span className="text-[12px] text-[#a1a1a6]">Accept</span>
             </button>
+          </div>
           </div>
         </div>
       </div>

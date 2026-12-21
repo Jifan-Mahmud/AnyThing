@@ -21,11 +21,11 @@ export default function BrandLogo({ size = 'md', className = '', onClick }) {
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick(e) : undefined}
-      className={`inline-flex items-center font-semibold tracking-[-0.03em] leading-none select-none ${
+      className={`inline-flex items-center font-display font-semibold tracking-[-0.035em] leading-none select-none ${
         onClick ? 'cursor-pointer transition-opacity duration-150 hover:opacity-90 focus-ring rounded' : ''
       } ${sizeClasses[size] || sizeClasses.md} ${className}`}
     >
-      <span className="text-[#ededed]">Any</span>
+      <span className="text-[#f2f1ef]">Any</span>
       <span className="bg-gradient-to-r from-[#ff2e83] via-[#ff4b98] to-[#ffa07a] bg-clip-text text-transparent">
         Thing
       </span>

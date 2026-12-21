@@ -7,7 +7,7 @@ import { Play, Compass } from 'lucide-react';
 import { toast } from 'react-toastify';
 import StoriesBar from '../../components/feed/StoriesBar';
 import PostCard from '../../components/feed/PostCard';
-import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { FeedSkeleton } from '../../components/ui/Skeletons';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 
@@ -194,8 +194,8 @@ export default function FeedPage() {
 
   if (loading && posts.length === 0) {
     return (
-      <div className="flex h-full w-full items-center justify-center p-12">
-        <LoadingSpinner size="md" text="Loading feed" />
+      <div className="flex h-full w-full justify-center">
+        <FeedSkeleton />
       </div>
     );
   }

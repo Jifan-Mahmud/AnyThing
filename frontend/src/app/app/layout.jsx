@@ -66,7 +66,7 @@ export default function AppProtectedLayout({ children }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto pb-16 md:pb-0 relative h-full bg-[#141415]">
+      <main id="main-content" className="flex-1 overflow-y-auto pb-16 md:pb-0 relative h-full bg-[#111113]">
         {children}
       </main>
 

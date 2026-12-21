@@ -124,7 +124,8 @@ const PostCard = ({ post }) => {
   };
 
   return (
-    <article className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl overflow-hidden max-w-xl md:max-w-2xl mx-auto w-full">
+    <article className="bezel-outer max-w-xl md:max-w-2xl mx-auto w-full">
+      <div className="bezel-inner overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#ededed]/[0.06]">
         <button
@@ -201,10 +202,10 @@ const PostCard = ({ post }) => {
         <AnimatePresence>
           {showHeartBurst && (
             <motion.div
-              initial={{ scale: 0.7, opacity: 0 }}
+              initial={{ scale: 0.78, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 1.1, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ scale: 1.08, opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="absolute inset-0 flex items-center justify-center pointer-events-none z-20"
             >
               <Heart className="w-16 h-16 text-[#ff2e83] fill-[#ff2e83]" strokeWidth={1.5} />
@@ -336,6 +337,7 @@ const PostCard = ({ post }) => {
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
       </div>
     </article>
   );

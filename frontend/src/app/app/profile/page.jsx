@@ -10,6 +10,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { motion } from 'motion/react';
 import Avatar from '../../../components/ui/Avatar';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { useAuth } from '../../../context/AuthContext';
@@ -93,7 +94,8 @@ export default function ProfilePage() {
   return (
     <div className="flex flex-col min-h-full w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 md:py-8">
       {/* Profile Header */}
-      <div className="bg-[#19191b] border border-[#ededed]/[0.08] rounded-2xl p-6 sm:p-8 mb-6">
+      <div className="bezel-outer mb-6">
+        <div className="bezel-inner p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center gap-6">
           <div className="flex items-center gap-6">
             <Avatar
@@ -174,6 +176,7 @@ export default function ProfilePage() {
             </p>
           </div>
         </div>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -197,8 +200,10 @@ export default function ProfilePage() {
               <Icon className="w-4 h-4" strokeWidth={1.5} />
               <span>{tab.label}</span>
               {isActive && (
-                <span
-                  className="absolute bottom-0 inset-x-0 h-0.5 bg-[#ff2e83]"
+                <motion.span
+                  layoutId="profileActiveTab"
+                  transition={{ type: 'spring', duration: 0.35, bounce: 0.12 }}
+                  className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#ff2e83] to-[#ffa07a]"
                   aria-hidden="true"
                 />
               )}

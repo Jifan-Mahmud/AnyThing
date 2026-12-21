@@ -13,8 +13,8 @@ const Avatar = ({ src, alt, size = 'md', hasStory = false, isOnline = false, cla
   return (
     <div className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
       {hasStory ? (
-        <div className="rounded-full border-2 border-[#ff2e83] p-0.5">
-          <div className={`rounded-full overflow-hidden ${currentSize} bg-[#19191b]`}>
+        <div className="rounded-full bg-gradient-to-tr from-[#ff2e83] via-[#ff4b98] to-[#ffa07a] p-[2px]">
+          <div className={`rounded-full overflow-hidden ${currentSize} bg-[#111113] ring-2 ring-[#111113]`}>
             <img
               src={src || 'https://api.dicebear.com/7.x/avataaars/svg?seed=fallback'}
               alt={alt || 'Avatar'}

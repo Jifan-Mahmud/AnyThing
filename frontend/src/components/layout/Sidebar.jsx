@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import BrandLogo from '../ui/BrandLogo';
+import { motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -39,7 +40,7 @@ const Sidebar = ({ onOpenCreatePost }) => {
   };
 
   return (
-    <div className="flex flex-col h-full p-4 border-r border-[#ededed]/[0.08] bg-[#0f0f10] select-none">
+    <div className="flex flex-col h-full p-4 border-r border-[#f2f1ef]/[0.07] bg-[#0c0c0e] select-none">
       {/* Brand Wordmark */}
       <div className="h-10 px-2 mb-6 flex items-center">
         <BrandLogo size="md" onClick={() => router.push('/app')} />
@@ -55,25 +56,33 @@ const Sidebar = ({ onOpenCreatePost }) => {
             <Link
               key={item.name}
               href={item.path}
-              className={`relative h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-[14px] leading-5 font-medium transition-colors duration-150 focus-ring ${
+              className={`relative h-9 px-2.5 rounded-xl flex items-center gap-2.5 text-[14px] leading-5 font-medium transition-colors duration-150 focus-ring ${
                 isActive
-                  ? 'bg-[#232325] text-[#ededed] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                  : 'text-[#a1a1a6] hover:text-[#ededed] hover:bg-[#19191b]'
+                  ? 'text-[#f2f1ef]'
+                  : 'text-[#a1a0a8] hover:text-[#f2f1ef] hover:bg-[#17171a]'
               }`}
             >
               {isActive && (
-                <span
-                  className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#ff2e83]"
-                  aria-hidden="true"
-                />
+                <>
+                  <motion.span
+                    layoutId="sidebarActivePill"
+                    transition={{ type: 'spring', duration: 0.35, bounce: 0.12 }}
+                    className="absolute inset-0 rounded-xl bg-[#202024] border border-[#f2f1ef]/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#ff2e83] z-10"
+                    aria-hidden="true"
+                  />
+                </>
               )}
-              <span className="w-5 h-5 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 flex items-center justify-center shrink-0 relative z-10">
                 <Icon
-                  className={`w-[18px] h-[18px] ${isActive ? 'text-[#ededed]' : 'text-[#85858b]'}`}
+                  className={`w-[18px] h-[18px] ${isActive ? 'text-[#f2f1ef]' : 'text-[#7e7d87]'}`}
                   strokeWidth={1.5}
                 />
               </span>
-              <span className="truncate">{item.name}</span>
+              <span className="truncate relative z-10">{item.name}</span>
             </Link>
           );
         })}
