@@ -182,8 +182,12 @@ export default function NotificationsPage() {
   const handleNotifClick = (notif) => {
     if (!notif.read) handleMarkRead(notif._id);
     const sender = notif.sender;
-    if (notif.type === 'follow' && sender) {
-      router.push('/app/profile');
+    if (notif.type === 'follow' && sender?.username) {
+      if (user?.username && sender.username.toLowerCase() === user.username.toLowerCase()) {
+        router.push('/app/profile');
+      } else {
+        router.push(`/app/profile/${encodeURIComponent(sender.username)}`);
+      }
     } else if (notif.refPost || notif.refStory) {
       router.push('/app');
     }

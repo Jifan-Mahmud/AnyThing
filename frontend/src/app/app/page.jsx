@@ -37,6 +37,15 @@ export default function FeedPage() {
   const [suggestions, setSuggestions] = useState([]);
   const [sidebarSearch, setSidebarSearch] = useState('');
 
+  const goToUserProfile = (username) => {
+    if (!username) return;
+    if (user?.username && username.toLowerCase() === user.username.toLowerCase()) {
+      router.push('/app/profile');
+    } else {
+      router.push(`/app/profile/${encodeURIComponent(username)}`);
+    }
+  };
+
   const formatFollowerCount = (count) => {
     if (typeof count !== 'number') return null;
     if (count >= 1000000) return `${(count / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
@@ -352,7 +361,7 @@ export default function FeedPage() {
                 <div key={u._id} className="flex items-start gap-3">
                   <button
                     type="button"
-                    onClick={() => router.push('/app/profile')}
+                    onClick={() => goToUserProfile(u.username)}
                     className="shrink-0 mt-0.5 cursor-pointer rounded-full focus-ring"
                     aria-label={`View ${u.username}`}
                   >
@@ -374,7 +383,7 @@ export default function FeedPage() {
                     <div className="flex items-start justify-between gap-3">
                       <button
                         type="button"
-                        onClick={() => router.push('/app/profile')}
+                        onClick={() => goToUserProfile(u.username)}
                         className="min-w-0 text-left cursor-pointer focus-ring rounded"
                       >
                         <div className="flex items-center gap-1 min-w-0">

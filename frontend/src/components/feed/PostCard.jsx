@@ -96,7 +96,13 @@ const PostCard = ({ post }) => {
   };
 
   const goToProfile = () => {
-    router.push('/app/profile');
+    const targetUsername = post.user?.username;
+    if (!targetUsername) return;
+    if (currentUser?.username && targetUsername.toLowerCase() === currentUser.username.toLowerCase()) {
+      router.push('/app/profile');
+    } else {
+      router.push(`/app/profile/${encodeURIComponent(targetUsername)}`);
+    }
   };
 
   const isVideo =

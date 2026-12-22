@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Video,
   Phone,
@@ -20,6 +21,7 @@ import { useCall } from '../../context/CallContext';
 const EMOJIS = ['😂', '❤️', '🔥', '👍', '✨', '😍', '😢', '🙌', '🎉', '🥺', '💯', '😊'];
 
 const ActiveChat = ({ conversation, messages = [], onBack }) => {
+  const router = useRouter();
   const [message, setMessage] = useState('');
   const [showEmojis, setShowEmojis] = useState(false);
   const messagesEndRef = useRef(null);
@@ -90,16 +92,31 @@ const ActiveChat = ({ conversation, messages = [], onBack }) => {
           >
             <ChevronLeft className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </button>
-          <Avatar src={otherParticipant.avatarUrl} alt={otherParticipant.username} size="sm" isOnline={true} />
-          <div className="min-w-0">
-            <h2 className="font-medium text-[14px] leading-5 text-[#ededed] truncate">
-              {otherParticipant.username}
-            </h2>
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" aria-hidden="true" />
-              <p className="text-[12px] leading-4 text-[#85858b]">Online</p>
+          <button
+            type="button"
+            onClick={() => {
+              const targetUsername = otherParticipant.username;
+              if (!targetUsername) return;
+              if (user?.username && targetUsername.toLowerCase() === user.username.toLowerCase()) {
+                router.push('/app/profile');
+              } else {
+                router.push(`/app/profile/${encodeURIComponent(targetUsername)}`);
+              }
+            }}
+            className="flex items-center gap-3 min-w-0 text-left cursor-pointer focus-ring rounded-lg"
+            aria-label={`View ${otherParticipant.username}'s profile`}
+          >
+            <Avatar src={otherParticipant.avatarUrl} alt={otherParticipant.username} size="sm" isOnline={true} />
+            <div className="min-w-0">
+              <h2 className="font-medium text-[14px] leading-5 text-[#ededed] hover:underline underline-offset-4 truncate">
+                {otherParticipant.username}
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" aria-hidden="true" />
+                <p className="text-[12px] leading-4 text-[#85858b]">Online</p>
+              </div>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Call & Action Buttons */}

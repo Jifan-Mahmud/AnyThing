@@ -95,7 +95,13 @@ const ReelItem = ({
 
   const goToProfile = (e) => {
     e.stopPropagation();
-    router.push('/app/profile');
+    const targetUsername = reel.username;
+    if (!targetUsername || targetUsername === 'unknown') return;
+    if (currentUser?.username && targetUsername.toLowerCase() === currentUser.username.toLowerCase()) {
+      router.push('/app/profile');
+    } else {
+      router.push(`/app/profile/${encodeURIComponent(targetUsername)}`);
+    }
   };
 
   useEffect(() => {
@@ -303,7 +309,8 @@ const ReelItem = ({
                 >
                   @{reel.username}
                 </button>
-                {reel.username !== 'you' && (
+                {reel.username !== 'you' &&
+                  reel.username?.toLowerCase() !== currentUser?.username?.toLowerCase() && (
                   <button
                     type="button"
                     onClick={(e) => {
