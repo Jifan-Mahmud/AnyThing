@@ -39,13 +39,14 @@ export default function MessagesPage() {
       }
     };
 
-    if (user) {
+    const currentUserId = user?._id || user?.id;
+    if (currentUserId) {
       fetchFollowing();
     }
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user?._id, user?.id]);
 
   useEffect(() => {
     if (!activeConversationId) {

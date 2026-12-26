@@ -26,10 +26,10 @@ const enrichPosts = async (posts, currentUserId) => {
       { $group: { _id: "$post", count: { $sum: 1 } } },
     ]),
     currentUserId
-      ? Like.find({ post: { $in: postIds }, user: currentUserId }).select("post")
+      ? Like.find({ post: { $in: postIds }, user: currentUserId }).select("post").lean()
       : Promise.resolve([]),
     currentUserId
-      ? Follow.find({ follower: currentUserId, following: { $in: authorIds } }).select("following")
+      ? Follow.find({ follower: currentUserId, following: { $in: authorIds } }).select("following").lean()
       : Promise.resolve([]),
   ]);
 
@@ -87,18 +87,20 @@ export const getFeed = async (req, res, next) => {
     const limit = Math.min(50, parseInt(req.query.limit) || 15);
     const skip = (page - 1) * limit;
 
-    // Get IDs of users the current user follows
-    const following = await Follow.find({ follower: req.user._id }).select("following");
-    const followingIds = following.map((f) => f.following.toString());
+    // Fetch following list, latest posts, and total count in parallel
+    const [following, posts, total] = await Promise.all([
+      Follow.find({ follower: req.user._id }).select("following").lean(),
+      Post.find({})
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate("author", "username name avatarUrl")
+        .lean(),
+      Post.countDocuments({}),
+    ]);
+    const followingSet = new Set(following.map((f) => f.following.toString()));
+    const currentId = req.user._id.toString();
 
-    // Fetch latest posts from the entire platform
-    const posts = await Post.find({})
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .populate("author", "username name avatarUrl");
-
-    const total = await Post.countDocuments({});
     const enriched = await enrichPosts(posts, req.user._id);
 
     // Smart Sorting:
@@ -106,8 +108,10 @@ export const getFeed = async (req, res, next) => {
     // 2. All other public posts go below
     // 3. Within each group, sort by createdAt descending (newest first)
     const sorted = enriched.sort((a, b) => {
-      const aIsFollowed = followingIds.includes(a.author?._id?.toString()) || a.author?._id?.toString() === req.user._id.toString();
-      const bIsFollowed = followingIds.includes(b.author?._id?.toString()) || b.author?._id?.toString() === req.user._id.toString();
+      const aAuthorId = a.author?._id?.toString();
+      const bAuthorId = b.author?._id?.toString();
+      const aIsFollowed = followingSet.has(aAuthorId) || aAuthorId === currentId;
+      const bIsFollowed = followingSet.has(bAuthorId) || bAuthorId === currentId;
 
       if (aIsFollowed && !bIsFollowed) return -1;
       if (!aIsFollowed && bIsFollowed) return 1;
@@ -149,21 +153,22 @@ export const getPost = async (req, res, next) => {
  */
 export const getUserPosts = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.userId);
-    if (!user) return sendError(res, "User not found", 404);
-
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(20, parseInt(req.query.limit) || 12);
     const skip = (page - 1) * limit;
 
-    const [posts, total] = await Promise.all([
+    const [userExists, posts, total] = await Promise.all([
+      User.exists({ _id: req.params.userId }),
       Post.find({ author: req.params.userId })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate("author", "username name avatarUrl"),
+        .populate("author", "username name avatarUrl")
+        .lean(),
       Post.countDocuments({ author: req.params.userId }),
     ]);
+
+    if (!userExists) return sendError(res, "User not found", 404);
 
     const enriched = await enrichPosts(posts, req.user?._id);
 
@@ -227,7 +232,8 @@ export const getPosts = async (req, res, next) => {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate("author", "username name avatarUrl"),
+        .populate("author", "username name avatarUrl")
+        .lean(),
       Post.countDocuments(filter),
     ]);
 

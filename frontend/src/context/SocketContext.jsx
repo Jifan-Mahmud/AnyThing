@@ -14,8 +14,10 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const { user } = useAuth();
 
+  const userId = user?._id || user?.id;
+
   useEffect(() => {
-    if (user && typeof window !== 'undefined') {
+    if (userId && typeof window !== 'undefined') {
       const isLocal =
         window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       const socketUrl = isLocal
@@ -23,7 +25,7 @@ export const SocketProvider = ({ children }) => {
         : process.env.NEXT_PUBLIC_SOCKET_URL || 'https://anything-os6i.onrender.com';
 
       const newSocket = io(socketUrl, {
-        query: { userId: user._id },
+        query: { userId },
         transports: ['websocket', 'polling'],
       });
 
@@ -35,7 +37,7 @@ export const SocketProvider = ({ children }) => {
     } else {
       setSocket(null);
     }
-  }, [user]);
+  }, [userId]);
 
   return <SocketContext.Provider value={{ socket }}>{children}</SocketContext.Provider>;
 };

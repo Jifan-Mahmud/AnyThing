@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Play, Compass, Search, BadgeCheck } from 'lucide-react';
@@ -61,7 +61,9 @@ export default function FeedPage() {
       )
     : suggestions;
 
-  const fetchSuggestions = async () => {
+  const currentUserId = user?._id || user?.id;
+
+  const fetchSuggestions = useCallback(async () => {
     try {
       const res = await fetch('/api/users/suggested', {
         headers: getAuthHeaders ? getAuthHeaders() : {},
@@ -74,43 +76,26 @@ export default function FeedPage() {
     } catch (err) {
       console.error('Error loading suggestions:', err);
     }
-  };
+  }, [getAuthHeaders]);
 
-  const handleFollowUser = async (userId) => {
-    try {
-      const res = await fetch(`/api/follow/${userId}`, {
-        method: 'POST',
-        headers: getAuthHeaders ? getAuthHeaders() : {},
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(data.message || 'Following');
-        setSuggestions((prev) => prev.filter((u) => u._id !== userId));
-        fetchFeedAndReels();
-      }
-    } catch (err) {
-      console.error('Error following user:', err);
-      toast.error('Failed to follow creator');
-    }
-  };
-
-  const fetchFeedAndReels = async () => {
+  const fetchFeedPosts = useCallback(async () => {
     setLoading(true);
     try {
       const headers = getAuthHeaders ? getAuthHeaders() : {};
-
       let feedPosts = [];
-      const feedRes = await fetch('/api/posts/feed', { headers, credentials: 'include' });
-      const feedData = await feedRes.json();
 
-      if (feedRes.ok && feedData.success && feedData.data.posts?.length > 0) {
-        feedPosts = feedData.data.posts;
+      const feedRes = await fetch('/api/posts/feed', { headers, credentials: 'include' });
+      if (feedRes.ok) {
+        const feedData = await feedRes.json();
+        if (feedData.success) {
+          feedPosts = feedData.data?.posts || [];
+        }
       } else {
+        // Fallback only if authenticated feed endpoint errors
         const publicRes = await fetch('/api/posts', { headers, credentials: 'include' });
         const publicData = await publicRes.json();
         if (publicRes.ok && publicData.success) {
-          feedPosts = publicData.data.posts || [];
+          feedPosts = publicData.data?.posts || [];
         }
       }
 
@@ -133,18 +118,33 @@ export default function FeedPage() {
         isFollowing: p.isFollowing || false,
       }));
       setPosts(mappedPosts);
+    } catch (err) {
+      console.error('Error fetching feed posts:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [getAuthHeaders]);
 
+  const fetchReelsStrip = useCallback(async () => {
+    try {
+      const headers = getAuthHeaders ? getAuthHeaders() : {};
       const reelsRes = await fetch('/api/posts?type=reel', { headers, credentials: 'include' });
       const reelsData = await reelsRes.json();
-      if (reelsRes.ok && reelsData.success && reelsData.data.posts?.length > 0) {
+      if (reelsRes.ok && reelsData.success && reelsData.data?.posts?.length > 0) {
         setReels(reelsData.data.posts);
       }
+    } catch (err) {
+      console.error('Error fetching reels strip:', err);
+    }
+  }, [getAuthHeaders]);
 
+  const fetchStories = useCallback(async () => {
+    try {
+      const headers = getAuthHeaders ? getAuthHeaders() : {};
       const storiesRes = await fetch('/api/stories', { headers, credentials: 'include' });
       const storiesData = await storiesRes.json();
       if (storiesRes.ok && storiesData.success && storiesData.data?.stories) {
         const fetchedStories = storiesData.data.stories;
-        const currentUserId = user?._id || user?.id;
         const myActive = fetchedStories.find((s) => s.author?._id === currentUserId);
         const others = fetchedStories.filter((s) => s.author?._id !== currentUserId);
 
@@ -175,16 +175,42 @@ export default function FeedPage() {
         setStories(mappedOthers);
       }
     } catch (err) {
-      console.error('Error fetching feed content:', err);
-    } finally {
-      setLoading(false);
+      console.error('Error fetching stories:', err);
+    }
+  }, [getAuthHeaders, currentUserId]);
+
+  const handleFollowUser = async (userId) => {
+    try {
+      const res = await fetch(`/api/follow/${userId}`, {
+        method: 'POST',
+        headers: getAuthHeaders ? getAuthHeaders() : {},
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'Following');
+        setSuggestions((prev) => prev.filter((u) => u._id !== userId));
+        setPosts((prev) =>
+          prev.map((post) =>
+            post.user?.id === userId ? { ...post, isFollowing: true } : post
+          )
+        );
+      }
+    } catch (err) {
+      console.error('Error following user:', err);
+      toast.error('Failed to follow creator');
     }
   };
 
   useEffect(() => {
-    fetchFeedAndReels();
-    fetchSuggestions();
-  }, [user]);
+    // Fire independent sections in parallel; feed unlocks UI immediately
+    Promise.allSettled([
+      fetchFeedPosts(),
+      fetchReelsStrip(),
+      fetchStories(),
+      fetchSuggestions(),
+    ]);
+  }, [currentUserId, fetchFeedPosts, fetchReelsStrip, fetchStories, fetchSuggestions]);
 
   useEffect(() => {
     if (socket) {
@@ -248,6 +274,7 @@ export default function FeedPage() {
             <video
               src={reel.imageUrl}
               className="w-full h-full object-cover"
+              preload="metadata"
               muted
               loop
               playsInline
@@ -279,7 +306,7 @@ export default function FeedPage() {
           currentUser={user}
           hasMyStory={hasMyStory}
           myStory={myStory}
-          onStoryUploaded={() => fetchFeedAndReels()}
+          onStoryUploaded={() => fetchStories()}
         />
 
         <div className="space-y-3">

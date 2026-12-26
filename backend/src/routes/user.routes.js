@@ -1,5 +1,6 @@
 import { Router } from "express";
 import requireAuth from "../middlewares/requireAuth.js";
+import optionalAuth from "../middlewares/optionalAuth.js";
 import { validate } from "../middlewares/validate.js";
 import {
   getMe,
@@ -31,6 +32,6 @@ router.get("/me/following", requireAuth, getFollowing);
 
 // ── Public profile by username ────────────────────────────────────────────────
 // MUST be last — catch-all param route
-router.get("/:username", getUserByUsername);
+router.get("/:username", optionalAuth, getUserByUsername);
 
 export default router;

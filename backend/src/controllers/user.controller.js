@@ -58,28 +58,28 @@ export const getMe = async (req, res, next) => {
  */
 export const getUserByUsername = async (req, res, next) => {
   try {
-    const user = await User.findOne({ username: req.params.username.toLowerCase() }).select("-authUserId");
+    const user = await User.findOne({ username: req.params.username.toLowerCase() })
+      .select("-authUserId")
+      .lean();
 
     if (!user) return sendError(res, "User not found", 404);
 
-    const [followerCount, followingCount, postCount] = await Promise.all([
+    const [followerCount, followingCount, postCount, followDoc] = await Promise.all([
       Follow.countDocuments({ following: user._id }),
       Follow.countDocuments({ follower: user._id }),
       Post.countDocuments({ author: user._id }),
+      req.user
+        ? Follow.exists({ follower: req.user._id, following: user._id })
+        : Promise.resolve(null),
     ]);
 
-    // If a session exists, check whether the viewer follows this user
-    let isFollowing = false;
-    if (req.user) {
-      isFollowing = !!(await Follow.findOne({ follower: req.user._id, following: user._id }));
-    }
-
     return sendSuccess(res, {
-      ...user.toObject(),
+      ...user,
       followerCount,
       followingCount,
       postCount,
-      isFollowing,
+      isFollowing: Boolean(followDoc),
+      followStatusChecked: Boolean(req.user),
     });
   } catch (err) {
     next(err);

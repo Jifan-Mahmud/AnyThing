@@ -1,18 +1,72 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 const AuthContext = createContext(null);
 
 export const API_BASE = '/api';
+const USER_CACHE_KEY = 'anything_user_cache';
+
+const pickCachedUser = (u) => {
+  if (!u || typeof u !== 'object') return null;
+  return {
+    _id: u._id,
+    id: u.id,
+    username: u.username,
+    name: u.name,
+    email: u.email,
+    avatarUrl: u.avatarUrl,
+    bio: u.bio,
+    followerCount: u.followerCount,
+    followingCount: u.followingCount,
+    postCount: u.postCount,
+    isVerified: u.isVerified,
+  };
+};
+
+const readCachedUser = () => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const token = localStorage.getItem('auth_token');
+    if (!token) return null;
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeCachedUser = (u) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const safe = pickCachedUser(u);
+    if (safe) {
+      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(safe));
+    } else {
+      localStorage.removeItem(USER_CACHE_KEY);
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
+const clearAuthCache = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(USER_CACHE_KEY);
+  } catch {
+    // ignore
+  }
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const inFlightCheckRef = useRef(null);
 
   // Helper to get authorization headers
-  const getAuthHeaders = () => {
+  const getAuthHeaders = useCallback(() => {
     const headers = {};
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('auth_token');
@@ -21,33 +75,53 @@ export const AuthProvider = ({ children }) => {
       }
     }
     return headers;
-  };
-
-  // Check session on load
-  const checkSession = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/me`, {
-        method: 'GET',
-        headers: getAuthHeaders(),
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setUser(data.data);
-        if (data.data?.token && typeof window !== 'undefined') {
-          localStorage.setItem('auth_token', data.data.token);
-        }
-      } else {
-        setUser(null);
-      }
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
   }, []);
 
+  // Check session on load (deduplicates concurrent requests)
+  const checkSession = useCallback(async () => {
+    if (inFlightCheckRef.current) {
+      return inFlightCheckRef.current;
+    }
+
+    const promise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/me`, {
+          method: 'GET',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setUser(data.data);
+          if (data.data?.token && typeof window !== 'undefined') {
+            localStorage.setItem('auth_token', data.data.token);
+          }
+          writeCachedUser(data.data);
+        } else {
+          setUser(null);
+          clearAuthCache();
+          if (res.status === 401 && typeof window !== 'undefined') {
+            localStorage.removeItem('auth_token');
+          }
+        }
+      } catch {
+        setUser((prev) => prev || null);
+      } finally {
+        setLoading(false);
+        inFlightCheckRef.current = null;
+      }
+    })();
+
+    inFlightCheckRef.current = promise;
+    return promise;
+  }, [getAuthHeaders]);
+
   useEffect(() => {
+    const cached = readCachedUser();
+    if (cached && (cached._id || cached.id)) {
+      setUser(cached);
+      setLoading(false);
+    }
     checkSession();
   }, [checkSession]);
 
@@ -120,6 +194,7 @@ export const AuthProvider = ({ children }) => {
         const updateData = await updateRes.json();
         if (updateRes.ok && updateData.success) {
           setUser(updateData.data);
+          writeCachedUser(updateData.data);
         }
       }
 
@@ -143,6 +218,7 @@ export const AuthProvider = ({ children }) => {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('auth_token');
       }
+      clearAuthCache();
       setUser(null);
       toast.info('Logged out');
     }
@@ -165,6 +241,7 @@ export const AuthProvider = ({ children }) => {
 
       toast.success('Profile updated');
       setUser(data.data);
+      writeCachedUser(data.data);
       return { success: true };
     } catch (err) {
       toast.error(err.message);
@@ -192,6 +269,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('auth_token', data.data.token);
       }
       setUser(data.data.user);
+      writeCachedUser(data.data.user);
       toast.success('Signed in with Google');
       return { success: true, user: data.data.user };
     } catch (err) {

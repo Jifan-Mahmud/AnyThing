@@ -30,8 +30,10 @@ const postSchema = new mongoose.Schema(
   }
 );
 
-// Index for fast feed queries (newest posts by a set of authors)
+// Indexes for fast feed, explore, and reel queries
 postSchema.index({ author: 1, createdAt: -1 });
+postSchema.index({ createdAt: -1 });
+postSchema.index({ type: 1, createdAt: -1 });
 
 const Post = mongoose.model("Post", postSchema);
 export default Post;

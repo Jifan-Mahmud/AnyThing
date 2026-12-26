@@ -1,12 +1,22 @@
 'use client';
 
 import React from 'react';
-import { AuthProvider } from '../../context/AuthContext';
+import dynamic from 'next/dynamic';
+import { AuthProvider, useAuth } from '../../context/AuthContext';
 import { SocketProvider } from '../../context/SocketContext';
 import { CallProvider } from '../../context/CallContext';
-import CallOverlay from '../messages/CallOverlay';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
+const CallOverlay = dynamic(() => import('../messages/CallOverlay'), {
+  ssr: false,
+});
+
+function AuthenticatedCallOverlay() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return <CallOverlay />;
+}
 
 export default function ClientProviders({ children }) {
   return (
@@ -14,7 +24,7 @@ export default function ClientProviders({ children }) {
       <SocketProvider>
         <CallProvider>
           {children}
-          <CallOverlay />
+          <AuthenticatedCallOverlay />
           <ToastContainer theme="dark" position="bottom-right" />
         </CallProvider>
       </SocketProvider>

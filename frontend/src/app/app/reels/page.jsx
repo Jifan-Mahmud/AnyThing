@@ -224,6 +224,7 @@ const ReelItem = ({
               ref={videoRef}
               src={reel.video}
               className="h-full w-full object-cover cursor-pointer"
+              preload={isActive ? 'auto' : 'metadata'}
               loop
               muted={isMuted}
               onClick={togglePlay}

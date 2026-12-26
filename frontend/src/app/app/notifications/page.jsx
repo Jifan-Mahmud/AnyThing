@@ -105,9 +105,11 @@ export default function NotificationsPage() {
     }
   }, []);
 
+  const currentUserId = user?._id || user?.id;
+
   useEffect(() => {
-    if (user) fetchNotifications();
-  }, [user, fetchNotifications]);
+    if (currentUserId) fetchNotifications();
+  }, [currentUserId, fetchNotifications]);
 
   useEffect(() => {
     if (!socket) return;

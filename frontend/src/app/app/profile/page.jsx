@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Grid,
   Bookmark,
@@ -17,54 +17,53 @@ import { useAuth } from '../../../context/AuthContext';
 import EditProfileModal from '../../../components/profile/EditProfileModal';
 
 export default function ProfilePage() {
-  const { user } = useAuth();
-  const [profileData, setProfileData] = useState(null);
+  const { user, checkSession, getAuthHeaders } = useAuth();
+  const [profileData, setProfileData] = useState(user);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('posts');
 
-  const fetchProfileAndPosts = async () => {
-    setLoading(true);
-    try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      let targetUser = null;
-
-      const res = await fetch(`/api/me`, { headers, credentials: 'include' });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        targetUser = data.data;
-      } else {
-        targetUser = user;
-      }
-
-      setProfileData(targetUser);
-
-      if (targetUser?._id) {
-        const postsRes = await fetch(`/api/users/${targetUser._id}/posts`, {
-          headers,
-          credentials: 'include',
-        });
-        const postsData = await postsRes.json();
-        if (postsRes.ok && postsData.success) {
-          setPosts(postsData.data.posts || []);
-        }
-      }
-    } catch (err) {
-      console.error('Error fetching profile details:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const currentUserId = user?._id || user?.id;
 
   useEffect(() => {
     if (user) {
-      fetchProfileAndPosts();
+      setProfileData(user);
     }
   }, [user]);
+
+  const fetchUserPosts = useCallback(async (userId) => {
+    if (!userId) return;
+    setLoading(true);
+    try {
+      const headers = getAuthHeaders ? getAuthHeaders() : {};
+      const postsRes = await fetch(`/api/users/${userId}/posts?limit=20`, {
+        headers,
+        credentials: 'include',
+      });
+      const postsData = await postsRes.json();
+      if (postsRes.ok && postsData.success) {
+        setPosts(postsData.data?.posts || []);
+      }
+    } catch (err) {
+      console.error('Error fetching profile posts:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [getAuthHeaders]);
+
+  const handleProfileUpdated = useCallback(async () => {
+    await Promise.allSettled([
+      checkSession ? checkSession() : Promise.resolve(),
+      fetchUserPosts(currentUserId),
+    ]);
+  }, [checkSession, fetchUserPosts, currentUserId]);
+
+  useEffect(() => {
+    if (currentUserId) {
+      fetchUserPosts(currentUserId);
+    }
+  }, [currentUserId, fetchUserPosts]);
 
   const handleShareProfile = () => {
     if (typeof window !== 'undefined') {
@@ -261,7 +260,7 @@ export default function ProfilePage() {
       <EditProfileModal
         isOpen={isEditOpen}
         onClose={() => setIsEditOpen(false)}
-        onUpdateSuccess={fetchProfileAndPosts}
+        onUpdateSuccess={handleProfileUpdated}
       />
     </div>
   );

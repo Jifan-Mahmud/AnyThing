@@ -49,13 +49,15 @@ export default function UserProfilePage() {
   const params = useParams();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const currentUserId = user?._id || user?.id;
+  const currentUsername = user?.username;
 
   const rawUsername = Array.isArray(params?.username) ? params.username[0] : params?.username;
   const decodedUsername = rawUsername ? decodeURIComponent(rawUsername).trim() : '';
   const isOwnProfile = Boolean(
-    user?.username &&
+    currentUsername &&
       decodedUsername &&
-      user.username.toLowerCase() === decodedUsername.toLowerCase()
+      currentUsername.toLowerCase() === decodedUsername.toLowerCase()
   );
 
   const [profileData, setProfileData] = useState(null);
@@ -108,9 +110,10 @@ export default function UserProfilePage() {
         })
         .catch(() => []);
 
-      const followPromise = user
-        ? checkIsFollowingUser(targetUser._id, headers)
-        : Promise.resolve(Boolean(targetUser.isFollowing));
+      const followPromise =
+        targetUser.followStatusChecked === true || !currentUserId
+          ? Promise.resolve(Boolean(targetUser.isFollowing))
+          : checkIsFollowingUser(targetUser._id, headers);
 
       const [loadedPosts, following] = await Promise.all([postsPromise, followPromise]);
       setPosts(loadedPosts);
@@ -121,7 +124,7 @@ export default function UserProfilePage() {
     } finally {
       setLoading(false);
     }
-  }, [decodedUsername, isOwnProfile, user]);
+  }, [decodedUsername, isOwnProfile, currentUserId]);
 
   useEffect(() => {
     if (authLoading || isOwnProfile) return;
@@ -167,9 +170,9 @@ export default function UserProfilePage() {
               return postsRes.ok && postsData?.success ? postsData.data?.posts || [] : [];
             })
             .catch(() => []),
-          user
-            ? checkIsFollowingUser(targetUser._id, headers)
-            : Promise.resolve(Boolean(targetUser.isFollowing)),
+          targetUser.followStatusChecked === true || !currentUserId
+            ? Promise.resolve(Boolean(targetUser.isFollowing))
+            : checkIsFollowingUser(targetUser._id, headers),
         ]);
 
         if (cancelled) return;
@@ -189,7 +192,7 @@ export default function UserProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [decodedUsername, authLoading, isOwnProfile, user]);
+  }, [decodedUsername, authLoading, isOwnProfile, currentUserId]);
 
   const handleFollowToggle = async () => {
     if (!profileData?._id || followLoading) return;

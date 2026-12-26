@@ -61,11 +61,13 @@ export default function SuggestedPeoplePage() {
     }
   };
 
+  const currentUserId = user?._id || user?.id;
+
   useEffect(() => {
-    if (user) {
+    if (currentUserId) {
       fetchSuggestions();
     }
-  }, [user]);
+  }, [currentUserId]);
 
   const handleFollowUser = async (userId) => {
     try {
